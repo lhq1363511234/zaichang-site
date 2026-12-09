@@ -1,0 +1,322 @@
+'use strict';
+/* 在场 PRESENCE — personal website. Zero-dependency Node server.
+   Three themes (zhijian / yehang / shanwai), each with its OWN content set. */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
+const DIR = __dirname;
+const DATA_DIR = process.env.DATA_DIR || DIR;
+const MSG_FILE = path.join(DATA_DIR, 'messages.json');
+const COUNT_FILE = path.join(DATA_DIR, 'counts.json');
+
+function readJSON(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return dflt; } }
+function writeJSON(f, v) { try { fs.writeFileSync(f, JSON.stringify(v, null, 1)); } catch (e) {} }
+
+/* ---------------- content: one independent set per theme ---------------- */
+const THEMES = {
+  zhijian: {
+    label: '纸间', name: '在场', en: 'PRESENCE', slogan: '在场，即是生活。',
+    intro: '卢华庆，网名 vinci。杭州人，运维工程师出身，如今在汕头一边做茶，一边写字、做产品。这里不追热点，只放经得起回看的东西。',
+    about: [
+      '我是卢华庆，网名 vinci。2021 到 2023 年在杭州做云计算运维，跟 Linux、Kubernetes、服务器和告警过日子。那几年教会我一件事：系统会遗忘，人不能。',
+      '现在我住在广东汕头，做两件事：一是茶，手里有一批潮州凤凰单丛，跑凤凰山、认茶农、算成本；二是自己的长期项目 InSpace 和 Mora，想把「在场」和「对抗遗忘」做成真正的产品。',
+      '我反对算法信息流把人推着走。这个网站没有推荐、没有热榜，文章按时间老老实实排着，你愿意读到哪篇是哪篇。',
+      '往后想做的事：把茶慢慢做成品牌，把 InSpace 做成一个人人都能安放记忆的空间。目标写在这里，算数。'
+    ],
+    articles: [
+      { id: 'kang-yi-wang', title: '对抗遗忘：我为什么要建一个自己的空间', date: '2026-12-09', cat: '随笔', tags: ['在场', '数字生活'],
+        body: ['示例文章。', '人的记忆靠不住：换一部手机，丢一本笔记，几年就没了。我在 2022 年冬天找工作碰壁，2023 年坐夜火车去衡阳，那些细节如果不是当时写下来，现在一个字都想不起来。', '所以我要一个自己的空间——不是平台上的账号，是真正属于自己的地方。写下来，存住，按时间排好。遗忘是默认的，对抗它要靠动作。'] },
+      { id: 'zai-chang', title: '在场——我反对算法信息流的三个理由', date: '2026-12-05', cat: '思考', tags: ['在场', '算法'],
+        body: ['示例文章。', '第一，算法决定你看什么，你以为在选择，其实在被安排。第二，它奖励即时刺激，于是所有内容都在变短、变吵。第三，它让你一直刷，却什么都没留下。', '在场是相反的活法：人到哪里，心到哪里；读一篇文章，就只读这一篇。'] },
+      { id: 'dancong-chengben', title: '一杯凤凰单丛的成本账', date: '2026-11-28', cat: '茶', tags: ['凤凰单丛', '成本'],
+        body: ['示例文章。', '一斤茶从山上到杯里：采摘、晒青、做青、烘焙、人工、损耗、包装、运费。早年我卖茶时把一杯茶的成本算到分——古树红茶一杯 1.44 元、1.78 元，账算不清，生意做不长。', '如今做凤凰单丛，还是老规矩：先算账，再谈情怀。'] }
+    ],
+    life: [
+      { date: '2026-10', place: '汕头 · 凤凰山', text: '上山收茶，住在茶农家，凌晨看做青。用心做文旅，做好茶，用长时间慢慢来。' },
+      { date: '2023-01', place: '去衡阳的夜火车', text: '凌晨的车厢，写下：迷茫是真的，无力也是真的，但路还是要往前走。' }
+    ],
+    works: [
+      { name: 'InSpace', desc: '空间互联网平台。用 Rust 写的，站上已经有两千多个公开空间，想让人在数字世界里「到场」，而不是被信息流推着走。', meta: 'Rust · Leptos · PostgreSQL', link: 'https://opctoai.com' },
+      { name: 'Mora', desc: '持续存在的概率认知系统。一个外置的生命层：统一经验流、本地状态记忆、模型后端可替换。', meta: 'Python', link: '' },
+      { name: 'china-interactive-map', desc: '空间旅行攻略平台的早期原型，SpaceOS 构想第一次落地的样子。', meta: 'Next.js · Prisma', link: '' }
+    ],
+    collections: [
+      { kind: '书', name: '《乡土中国》', note: '看懂中国人怎么相处的一把钥匙，常翻。' },
+      { kind: '茶', name: '凤凰单丛 · 鸭屎香', note: '名字土，香气一点不土。自己在卖，也自己在喝。' },
+      { kind: '工具', name: '纸质笔记本', note: '电子日记再方便，手写的那一本也停不下来。' }
+    ]
+  },
+  yehang: {
+    label: '夜航', name: '在场', en: 'PRESENCE', slogan: '夜里航行的人，自己点灯。',
+    intro: 'vinci。运维出身，现居汕头。白天跑茶山和渠道，夜里写代码、写字。这里是夜航日志：不喧哗，只记录真实坐标。',
+    about: [
+      '卢华庆，vinci。杭州运维工程师出身（2021–2023），Linux、K8s、Docker、Prometheus 是老本行。',
+      '现在在汕头：一条线做凤凰单丛，从源头拿货；一条线做产品，InSpace 和 Mora 都还在长。另有一条线在试错——替海外小商家做 AI 落地，先挣钱，再谈理想。',
+      '我的判断标准很硬：到账的才算数，做完的才算做。漂亮话不顶饭吃。',
+      '目标不变：一年一百万，三条线并行，每月按实际到账调权重。'
+    ],
+    articles: [
+      { id: 'ye-hang-ri-zhi', title: '夜航日志：为什么我把计划写满日历', date: '2026-12-09', cat: '日志', tags: ['计划', '执行'],
+        body: ['示例文章。', '我健忘，所以计划必须写进日历、带提醒、排满。几点出门、拜访几家、达成什么，全部可核对。', '计划不是安慰剂，是合同。晚上对账，做不到的写明原因，顺延还是砍掉，当场定。'] },
+      { id: 'fde-shi-shenme', title: 'FDE：把 AI 卖给不会用它的小商家', date: '2026-12-02', cat: '工作', tags: ['FDE', '出海'],
+        body: ['示例文章。', '海外小商家缺的不是模型，是有人上门把系统装好、教会、维护。实施费两千英镑，月费一百五，先做演示站再谈钱。', '冷触达回复率很低，这是事实。所以渠道要换着打：平台投标、本地商户、转介绍，一条一条试出数据。'] },
+      { id: 'dancong-jiage', title: '凤凰单丛的价格带，我自己查的', date: '2026-11-30', cat: '茶', tags: ['凤凰单丛', '价格'],
+        body: ['示例文章。', '批发端：芝兰香 246 元一斤起，中高山 398，高山 680，老枞高山 980。零售端主流成交在 200 到 500 一斤。', '查价这种事不能等别人喂。市场价自己查，库存档位自己定，卖多少钱心里才有底。'] }
+    ],
+    life: [
+      { date: '2026-12', place: '汕头', text: '白天跑渠道，晚上直播和复盘。日子排得很满，账记得很细。' },
+      { date: '2026-10', place: '凤凰山', text: '收茶。山里的信号不好，人反而安静。' }
+    ],
+    works: [
+      { name: 'InSpace', desc: '空间互联网。两千多个公开空间在线，Rust 全栈，自己站点的事自己扛。', meta: 'Rust · axum · Leptos', link: 'https://opctoai.com' },
+      { name: 'Mora', desc: '概率认知系统。四十个模块、三十三个测试文件，慢工，没停过。', meta: 'Python', link: '' },
+      { name: 'localbiz-ai', desc: '给本地商家做 AI 建站和获客的原型，FDE 打法的试验田。', meta: 'Rust · Leptos · WASM', link: '' }
+    ],
+    collections: [
+      { kind: '工具', name: 'Tailscale + SSH', note: '远程盯自己电脑上的 Codex 干活，全靠它。' },
+      { kind: '书', name: '《乡土中国》', note: '做本地生意之前，先看懂人。' },
+      { kind: '茶', name: '凤凰单丛 · 蜜兰香', note: '中档主力，300 到 1000 一斤这个带，自己喝也拿得出手。' }
+    ]
+  },
+  shanwai: {
+    label: '山外', name: '在场', en: 'PRESENCE', slogan: '山外有山，日子慢慢过。',
+    intro: '山里来的人，写山里的事。我在汕头住着，心里装着凤凰山。这个小站记茶、记路、记人，不赶时间。',
+    about: [
+      '我叫卢华庆，大家叫我 vinci。杭州是故乡，汕头是现在住的地方，凤凰山是我常去的山。',
+      '年轻时做过几年运维，在机房和告警里熬过夜；也漂过一段日子，在武汉找过工作，在海底捞洗过碗。那些都过去了，写下来，是为了不忘。',
+      '如今的日子很简单：上山看茶，下山卖茶，夜里写点东西。茶这件事我做了很多年，从算一杯茶的成本开始，到现在自己跑产地——用长时间，慢慢来做。',
+      '这个站就像山里的一个小院：文章是晾着的茶，生活记录是墙上的照片。你路过，坐一会儿也好。'
+    ],
+    articles: [
+      { id: 'shan-li-ren', title: '山里人，山里茶', date: '2026-12-09', cat: '手记', tags: ['凤凰山', '茶'],
+        body: ['示例文章。', '凤凰山的茶农说话慢，做茶不慢。凌晨的做青间里，香气是一阵一阵的，像山风。', '我喜欢跟他们打交道：东西好不好，喝一口就知道，骗不了人。做生意做到最后，靠的还是这个。'] },
+      { id: 'yi-bei-cha', title: '一杯茶的成本，我算了很多年', date: '2026-11-20', cat: '手记', tags: ['成本', '旧事'],
+        body: ['示例文章。', '笔记本上还留着早年的账：一杯古树红茶，成本 1.44 元；另一款，1.78 元。精确到分角。', '有人说我算得太细。我说，茶是入口的东西，账是过日子的本事，两样都含糊不得。'] },
+      { id: 'bu-wang', title: '不忘', date: '2026-10-15', cat: '手记', tags: ['记忆', '人'],
+        body: ['示例文章。', '有些人，很多年没见了，还是会想起来。大眼睛的萱，托哥，阿栈。日子往前走，人不能全丢在身后。', '写下来吧。写下来，就还在。'] }
+    ],
+    life: [
+      { date: '2026-10', place: '汕头 · 陈厝合', text: '逛菜市场，看摊主们摆当日菜价。想着以后把这样的市场也搬进我的空间里。' },
+      { date: '2022-12', place: '武汉', text: '找工作没着落的冬天。难过是真的，后来也熬过来了。' }
+    ],
+    works: [
+      { name: 'InSpace', desc: '我想给每个地方、每段记忆安一个家。菜市场、茶山、老街，都能在里面有个空间。', meta: '心血之作', link: 'https://opctoai.com' },
+      { name: 'Mora', desc: '一个会记住事情的系统，像给自己养了一个不会忘事的伙伴。', meta: '长期项目', link: '' },
+      { name: '电子日记', desc: '把手写的笔记本一页页变成电子版，认不出的字标出来，不猜。', meta: '进行中', link: '' }
+    ],
+    collections: [
+      { kind: '茶器', name: '景德镇的盖碗', note: '下一站要去的地方，先记在这里。' },
+      { kind: '书', name: '费孝通《乡土中国》', note: '走到哪里都带着看。' },
+      { kind: '地方', name: '凤凰山 · 乌岽', note: '好茶在高处，人要走上去。' }
+    ]
+  }
+};
+const THEME_KEYS = Object.keys(THEMES);
+
+/* ---------------- rendering ---------------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+const CSS = {
+  zhijian: `
+    :root{--bg:#FAF8F3;--ink:#1C1A17;--mut:#6E675C;--acc:#A6493B;--line:#E3DCD0;--card:#FFFDF8}
+    body{font-family:"Noto Sans SC","PingFang SC",sans-serif}
+    h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+    .brand{font-family:"Noto Serif SC",serif;letter-spacing:.35em}
+    .seal{display:inline-block;background:var(--acc);color:#FAF8F3;width:26px;height:26px;line-height:26px;text-align:center;font-size:15px;border-radius:3px;letter-spacing:0}
+    .hero{border-bottom:1px solid var(--line);padding:64px 0 48px}
+    .hero h1{font-size:44px;font-weight:600;line-height:1.3}
+    .art-row{display:flex;gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+    .art-date{writing-mode:vertical-rl;color:var(--mut);font-size:13px;letter-spacing:.2em;padding-top:4px}
+    .card{background:var(--card);border:1px solid var(--line);padding:22px}`,
+  yehang: `
+    :root{--bg:#131313;--ink:#D8D8D2;--mut:#8B8B84;--acc:#C29A4A;--line:#2B2B28;--card:#1B1B19}
+    body{font-family:"Inter","Noto Sans SC","PingFang SC",sans-serif}
+    h1,h2,h3{font-family:"Inter","Noto Sans SC",sans-serif;font-weight:800;letter-spacing:.01em}
+    .brand{font-weight:800;letter-spacing:.18em}
+    .seal{display:inline-block;border:1px solid var(--acc);color:var(--acc);width:26px;height:26px;line-height:24px;text-align:center;font-size:14px}
+    .hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+    .hero .mega{font-size:15vw;max-font-size:120px;font-size:clamp(64px,14vw,128px);font-weight:800;line-height:.95;color:var(--ink)}
+    .hero .mega span{color:var(--acc)}
+    .art-row{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+    .art-date{color:var(--acc);font-size:13px;font-variant-numeric:tabular-nums;min-width:88px}
+    .card{background:var(--card);border:1px solid var(--line);padding:22px}`,
+  shanwai: `
+    :root{--bg:#ECEEE8;--ink:#2E332A;--mut:#75806E;--acc:#6B7F5E;--line:#D4D9CB;--card:#F4F6F0}
+    body{font-family:"Noto Sans SC","PingFang SC",sans-serif}
+    h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+    .brand{font-family:"Noto Serif SC",serif;letter-spacing:.3em}
+    .seal{display:inline-block;background:var(--acc);color:#ECEEE8;width:26px;height:26px;line-height:26px;text-align:center;font-size:15px}
+    .hero{display:flex;gap:36px;padding:56px 0 44px;border-bottom:1px solid var(--line)}
+    .vert{writing-mode:vertical-rl;font-family:"Noto Serif SC",serif;font-size:34px;letter-spacing:.4em;color:var(--ink);border-right:1px solid var(--line);padding-right:22px}
+    .art-row{display:flex;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+    .art-date{color:var(--mut);font-size:13px;letter-spacing:.15em;min-width:76px;padding-top:3px}
+    .card{background:var(--card);border:1px solid var(--line);padding:22px}`
+};
+const CSS_BASE = `
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.75}
+  a{color:inherit;text-decoration:none} a:hover{color:var(--acc)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line)} .site-in{display:flex;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+  .brand{font-size:20px} nav.main{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;font-size:15px}
+  nav.main a.on{color:var(--acc)}
+  .themes{display:flex;gap:6px;margin-left:8px} .themes a{border:1px solid var(--line);padding:2px 10px;font-size:13px;color:var(--mut)}
+  .themes a.on{border-color:var(--acc);color:var(--acc)}
+  .slogan{color:var(--mut);font-size:15px;margin-top:10px} .intro{max-width:620px;margin-top:16px}
+  h2.sec{font-size:22px;margin:44px 0 6px} .more{font-size:14px;color:var(--mut)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
+  .tag{display:inline-block;border:1px solid var(--line);color:var(--mut);font-size:12px;padding:0 8px;margin-right:6px}
+  .meta{color:var(--mut);font-size:13px} .acc{color:var(--acc)}
+  .tl{border-left:1px solid var(--line);margin:18px 0 0 6px;padding-left:22px} .tl div{margin-bottom:20px}
+  article.post h1{font-size:32px;line-height:1.4} article.post p{margin:18px 0}
+  input,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:10px;font:inherit;margin:6px 0 14px}
+  button{background:var(--acc);color:#fff;border:0;padding:10px 26px;font:inherit;cursor:pointer}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 40px;color:var(--mut);font-size:14px}
+  form.search{display:flex;gap:8px;margin:22px 0} form.search input{margin:0}
+  @media(max-width:640px){.hero h1{font-size:32px}.vert{display:none}}`;
+
+function layout(tk, title, active, body) {
+  const t = THEMES[tk];
+  const nav = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
+    .map(([h, n]) => `<a href="${h}" class="${active === h ? 'on' : ''}">${n}</a>`).join('');
+  const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
+<style>${CSS_BASE}${CSS[tk]}</style></head><body>
+<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
+<nav class="main">${nav}</nav><span class="themes">${tswitch}</span></div></header>
+<main class="wrap">${body}</main>
+<footer><div class="wrap">在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
+</body></html>`;
+}
+
+function heroHTML(tk) {
+  const t = THEMES[tk];
+  if (tk === 'yehang') return `<section class="hero"><div class="mega">VIN<span>CI</span></div><div class="slogan">${esc(t.slogan)}</div><p class="intro">${esc(t.intro)}</p></section>`;
+  if (tk === 'shanwai') return `<section class="hero"><div class="vert">山有信</div><div><h1 class="serif">在场</h1><div class="slogan">${esc(t.slogan)}</div><p class="intro">${esc(t.intro)}</p></div></section>`;
+  return `<section class="hero"><h1>在场，即是生活。</h1><p class="intro">${esc(t.intro)}</p></section>`;
+}
+function articleRows(tk, list) {
+  const t = THEMES[tk];
+  return list.map(a => `<div class="art-row"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
+}
+function workCards(t) {
+  return `<div class="grid">${t.works.map(w => `<div class="card"><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
+}
+function lifeTL(t) {
+  return `<div class="tl">${t.life.map(l => `<div><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p style="margin:4px 0">${esc(l.text)}</p></div>`).join('')}</div>`;
+}
+
+function pageHome(tk) {
+  const t = THEMES[tk];
+  return layout(tk, '首页', '/', `${heroHTML(tk)}
+    <h2 class="sec">最新文章</h2>${articleRows(tk, t.articles)}<p class="more"><a href="/journal">全部文章 →</a></p>
+    <h2 class="sec">精选作品</h2>${workCards(t)}
+    <h2 class="sec">生活记录</h2>${lifeTL(t)}<p class="more"><a href="/life">全部记录 →</a></p>`);
+}
+function pageAbout(tk) {
+  const t = THEMES[tk];
+  return layout(tk, '关于我', '/about', `<h2 class="sec">关于我</h2>${t.about.map(p => `<p>${esc(p)}</p>`).join('')}<p class="meta">联系：见「联系」页。</p>`);
+}
+function pageLife(tk) {
+  const t = THEMES[tk];
+  return layout(tk, '生活记录', '/life', `<h2 class="sec">生活记录</h2>${lifeTL(t)}`);
+}
+function pageJournal(tk) {
+  const t = THEMES[tk];
+  return layout(tk, '文章', '/journal', `<h2 class="sec">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${articleRows(tk, t.articles)}`);
+}
+function pageArticle(tk, a, views) {
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article><p class="more" style="margin-top:36px"><a href="/journal">← 回文章列表</a></p>`);
+}
+function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec">作品展示</h2>${workCards(t)}`); }
+function pageCollections(tk) {
+  const t = THEMES[tk];
+  return layout(tk, '兴趣收藏', '/collections', `<h2 class="sec">兴趣收藏</h2><div class="grid">${t.collections.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div>`).join('')}</div>`);
+}
+function pageContact(tk, ok) {
+  return layout(tk, '联系我', '/contact', `<h2 class="sec">联系我</h2>
+    <p>邮箱：vinci-muse@muse.ai（社交入口暂略，不公开私人联系方式。）</p>
+    ${ok ? '<p class="acc">留言已收到，谢谢。</p>' : ''}
+    <form method="post" action="/contact"><label>你的称呼<input name="name" required></label><label>联系方式（邮箱即可）<input name="contact"></label><label>留言<textarea name="message" rows="5" required></textarea></label><button type="submit">发送留言</button></form>`);
+}
+function pageSearch(tk, q) {
+  const t = THEMES[tk]; const s = (q || '').trim(); const hit = x => x && x.indexOf(s) >= 0;
+  let out = `<h2 class="sec">搜索「${esc(s)}」</h2>`;
+  if (!s) return layout(tk, '搜索', '', out + '<p class="meta">输入关键词再搜。</p>');
+  const arts = t.articles.filter(a => hit(a.title) || a.body.some(hit) || a.tags.some(hit));
+  const lifes = t.life.filter(l => hit(l.text) || hit(l.place));
+  const cols = t.collections.filter(c => hit(c.name) || hit(c.note));
+  out += `<p class="meta">在本主题（${t.label}）内命中：文章 ${arts.length} · 生活 ${lifes.length} · 收藏 ${cols.length}。三个主题内容各自独立，如需全站请逐个主题搜索。</p>`;
+  if (arts.length) out += `<h3>文章</h3>${articleRows(tk, arts)}`;
+  if (lifes.length) out += `<h3>生活记录</h3>${lifeTL({ life: lifes })}`;
+  if (cols.length) out += `<h3>收藏</h3><div class="grid">${cols.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><strong>${esc(c.name)}</strong><p>${esc(c.note)}</p></div>`).join('')}</div>`;
+  return layout(tk, '搜索', '', out);
+}
+function page404(tk) { return layout(tk, '404', '', `<h2 class="sec">404</h2><p>这一页不在场。<a class="acc" href="/">回首页 →</a></p>`); }
+
+/* ---------------- server ---------------- */
+function parseCookies(req) {
+  const out = {};
+  (req.headers.cookie || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) out[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
+  return out;
+}
+function getTheme(req, url) {
+  const q = url.searchParams.get('t');
+  if (q && THEMES[q]) return q;
+  const c = parseCookies(req).theme;
+  return THEMES[c] ? c : 'zhijian';
+}
+function send(res, code, html, extra) {
+  res.writeHead(code, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, extra || {}));
+  res.end(html);
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  const tk = getTheme(req, url);
+
+  if (p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('zaichang ok'); }
+  if (p === '/set-theme') {
+    const t = url.searchParams.get('t');
+    const dest = THEME_KEYS.includes(t) ? '/?t=' + t : '/';
+    res.writeHead(302, { 'Set-Cookie': `theme=${THEME_KEYS.includes(t) ? t : 'zhijian'}; Path=/; Max-Age=31536000`, Location: dest });
+    return res.end();
+  }
+  if (p === '/' ) return send(res, 200, pageHome(tk));
+  if (p === '/about') return send(res, 200, pageAbout(tk));
+  if (p === '/life') return send(res, 200, pageLife(tk));
+  if (p === '/journal') return send(res, 200, pageJournal(tk));
+  if (p === '/works') return send(res, 200, pageWorks(tk));
+  if (p === '/collections') return send(res, 200, pageCollections(tk));
+  if (p === '/search') return send(res, 200, pageSearch(tk, url.searchParams.get('q') || ''));
+  if (p === '/contact' && req.method === 'GET') return send(res, 200, pageContact(tk, url.searchParams.get('ok')));
+  if (p === '/contact' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', () => {
+      const f = new URLSearchParams(body);
+      const msgs = readJSON(MSG_FILE, []);
+      msgs.push({ at: new Date().toISOString(), theme: tk, name: (f.get('name') || '').slice(0, 60), contact: (f.get('contact') || '').slice(0, 120), message: (f.get('message') || '').slice(0, 2000) });
+      writeJSON(MSG_FILE, msgs.slice(-500));
+      res.writeHead(302, { Location: '/contact?ok=1' });
+      res.end();
+    });
+    return;
+  }
+  const m = p.match(/^\/article\/([a-z0-9-]+)$/);
+  if (m) {
+    const a = THEMES[tk].articles.find(x => x.id === m[1]);
+    if (a) {
+      const counts = readJSON(COUNT_FILE, {});
+      const key = tk + ':' + a.id;
+      counts[key] = (counts[key] || 0) + 1;
+      writeJSON(COUNT_FILE, counts);
+      return send(res, 200, pageArticle(tk, a, counts[key]));
+    }
+  }
+  return send(res, 404, page404(tk));
+});
+server.listen(PORT, () => console.log('zaichang-site listening on ' + PORT));

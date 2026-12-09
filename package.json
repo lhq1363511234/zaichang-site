@@ -1,0 +1,1 @@
+{"description":"在场 PRESENCE - personal website (Node, zero dependencies)","engines":{"node":">=18"},"license":"UNLICENSED","main":"index.js","name":"zaichang-site","private":true,"scripts":{"start":"node index.js"},"version":"1.0.0"}
