@@ -27,11 +27,11 @@ const THEMES = {
     ],
     articles: [
       { id: 'blg-duoguan', img: 'photo-1519681393784-d120267933ba', cap: '人心往一处使', title: 'BLG夺冠，英雄联盟的故事还剩多少？', date: '2026-11-15', cat: '随笔', tags: ['电竞', '团队', '在场'],
-        body: ['我永远会为人类团队协作的精神而十分感动。我永远会为人心往一处使的力量而落泪。', '上单选手阿Bin，在众人眼里和评价中，他一直都很优秀，也十分热爱电竞。我们看到了他这么多年在电竞生涯的前几年，在对局中猛得不像话，好像还缺少一丝曾经的世界冠军上单圣枪哥（EDG）的团队精神。而他今天终于获得了这份精神和运气。恭喜他，终得世界第一上单！', '第二个让我感动的画面是ON玩牛头的那一局。当然，萨勒芬妮那一局也是太帅了。那控制链满满当当，一环又一环。Knight奥术风暴的范围，堪比防御塔的圆圈范围，在S赛上我是第一次见到。没有五个人的协作，就没有维克托奥术风暴那巨大的圆圈范围伤害。', { img: 'photo-1433086966358-54859d0ed716', cap: '没有五个人的协作，就没有那一环扣一环' }, '无论ON拿青钢影打出0/8，还是Viper被线杀，总会有好的一面去承接这份失利。或许萨勒芬妮大招拯救世界，或许是ADC玩法师岩雀的关键岩突，或许是被压了两千经济差的霞，在团战里把输出全部打满，咱们上中野仍然势如破竹。卡牌大师的黄牌像是让时间静止，让我们看见电竞精神与团队精神，让我们看见并诉说着即将过去的LPL赛区战队与英雄联盟（LOL）的故事，以及种种羁绊。一切都是那么刚刚好。', '谁知道呢？2024年的Xun和ON，咱们的中国队长和辅助，貌似都曾被骂过，但今年，他们做到了。如果我们承受了种种质疑，需要如何去证明自己？那么，Chovy又如何？韩国LCK一号种子的中单，心中的遗憾又该如何释怀？', '如今社会的个体化，让很多人感到孤单。有的人会选择养一只小猫，有的人会选择电子竞技游戏。大多数人的社交范围，都在互联网这张巨大的网上。而那种我说不出来的、多人共同拥有的“心之力”精神，在现实生活中似乎少了很多。', { img: 'photo-1472214103451-9374bd1c798e', cap: '去感受自然，重新感受人与人之间的温暖' }, '那种感觉，就好像是演唱会上万人齐唱一首歌，萤火虫齐聚成一团光，小蚂蚁齐心协力过河。你们懂不懂？人们的意识好像是连接在一起了。我觉得，这种意识连接的魅力是无限的，它能创造奇迹。无论结果，人们都愿意向前，愿意同频。这种力量会让人幸福、开心、感动，也会让我落泪。', '所以，我希望人们能够多多走进现实世界，去感受自然，重新感受人与人之间的温暖。我在用Codex coding一个这样的数字精神家园——opctoai.com。我在上面呼吁大家去创建一个有温度的临时空间：比如现实中的列车、一家餐馆；再比如，可以保存过去的加沙数字空间和人文历史。', '让我们去翻越这片由AI与代码盛行所造就的情感荒漠！', '最后，星星之火，可以燎原！'] },
+        body: ['我永远会为人类团队协作的精神而十分感动。我永远会为人心往一处使的力量而落泪。', '上单选手阿Bin，在众人眼里和评价中，他一直都很优秀，也十分热爱电竞。我们看到了他这么多年在电竞生涯的前几年，在对局中猛得不像话，好像还缺少一丝曾经的世界冠军上单圣枪哥（EDG）的团队精神。而他今天终于获得了这份精神和运气。恭喜他，终得世界第一上单！', '第二个让我感动的画面是ON玩牛头的那一局。当然，萨勒芬妮那一局也是太帅了。那控制链满满当当，一环又一环。Knight奥术风暴的范围，堪比防御塔的圆圈范围，在S赛上我是第一次见到。没有五个人的协作，就没有维克托奥术风暴那巨大的圆圈范围伤害。', { img: 'photo-1433086966358-54859d0ed716', cap: '没有五个人的协作，就没有那一环扣一环' }, { h: '五个人的协作' }, '无论ON拿青钢影打出0/8，还是Viper被线杀，总会有好的一面去承接这份失利。或许萨勒芬妮大招拯救世界，或许是ADC玩法师岩雀的关键岩突，或许是被压了两千经济差的霞，在团战里把输出全部打满，咱们上中野仍然势如破竹。卡牌大师的黄牌像是让时间静止，让我们看见电竞精神与团队精神，让我们看见并诉说着即将过去的LPL赛区战队与英雄联盟（LOL）的故事，以及种种羁绊。一切都是那么刚刚好。', '谁知道呢？2024年的Xun和ON，咱们的中国队长和辅助，貌似都曾被骂过，但今年，他们做到了。如果我们承受了种种质疑，需要如何去证明自己？那么，Chovy又如何？韩国LCK一号种子的中单，心中的遗憾又该如何释怀？', { h: '孤单的人们' }, '如今社会的个体化，让很多人感到孤单。有的人会选择养一只小猫，有的人会选择电子竞技游戏。大多数人的社交范围，都在互联网这张巨大的网上。而那种我说不出来的、多人共同拥有的“心之力”精神，在现实生活中似乎少了很多。', { img: 'photo-1472214103451-9374bd1c798e', cap: '去感受自然，重新感受人与人之间的温暖' }, '那种感觉，就好像是演唱会上万人齐唱一首歌，萤火虫齐聚成一团光，小蚂蚁齐心协力过河。你们懂不懂？人们的意识好像是连接在一起了。我觉得，这种意识连接的魅力是无限的，它能创造奇迹。无论结果，人们都愿意向前，愿意同频。这种力量会让人幸福、开心、感动，也会让我落泪。', { h: '在场：把人重新连起来' }, '所以，我希望人们能够多多走进现实世界，去感受自然，重新感受人与人之间的温暖。我在用Codex coding一个这样的数字精神家园——opctoai.com。我在上面呼吁大家去创建一个有温度的临时空间：比如现实中的列车、一家餐馆；再比如，可以保存过去的加沙数字空间和人文历史。', '让我们去翻越这片由AI与代码盛行所造就的情感荒漠！', { q: '最后，星星之火，可以燎原！' } ] },
       { id: 'qingchun-dubai', img: 'photo-1469474968028-56623f02e42e', cap: '青春一舞一妖', title: '青春独白', date: '2024-03-28', cat: '随笔', tags: ['青春', '回忆'],
-        body: ['从道路的一旁开始，那时我学会了独自“先看左，后看右”的过马路，嗯马路上是有规矩的，“你”不许撞我，我可是走在斑马线上的！', '再过几年，自行车也让我玩的遍体鳞伤，我想膝盖换掉漆应该是“它”稳赚不赔。', '直到今天我恍然大悟，我的青春一点点在逝去，高中毕业季在放声歌唱我想那就是青春，再比如大学和室友一起开黑也很nice。', { img: 'photo-1470071459604-3b5ec3a7fe05', cap: '睡成了一首歌，唱起我难忘的回忆' }, '在青年旅社一首首歌让我想起过去，这就是我曾经很喜欢的歌啊---《当》《傲寒》《南山南》《小情歌》慢慢的也成为了我们心中传唱的老歌。', '青春在我脑力里浮现了许多画面，是没写作业、是传纸条、是每天清晨、是初恋、是一起早八迟到。', '高中觉着我“正青春”，大学的“青春”像小白鼠被送进了实验室，毕业后才获得真正的自由。哦青春它毕业了，接着它沉睡了。', '睡成了一首歌，唱起我难忘的回忆。睡成了一句话，好久不见，我的老同学。睡成了积灰的抽屉，在烧烤摊讲起曾经的笑话。我从马路边醒来，它看着斑马线问我：“你还记得妈妈牵着你的手过诺大的马路吧”。', '是的，旧歌半缺半逃，青春一舞一妖。'] },
+        body: ['从道路的一旁开始，那时我学会了独自“先看左，后看右”的过马路，嗯马路上是有规矩的，“你”不许撞我，我可是走在斑马线上的！', '再过几年，自行车也让我玩的遍体鳞伤，我想膝盖换掉漆应该是“它”稳赚不赔。', '直到今天我恍然大悟，我的青春一点点在逝去，高中毕业季在放声歌唱我想那就是青春，再比如大学和室友一起开黑也很nice。', { img: 'photo-1470071459604-3b5ec3a7fe05', cap: '睡成了一首歌，唱起我难忘的回忆' }, { h: '青年旅社的歌' }, '在青年旅社一首首歌让我想起过去，这就是我曾经很喜欢的歌啊---《当》《傲寒》《南山南》《小情歌》慢慢的也成为了我们心中传唱的老歌。', '青春在我脑力里浮现了许多画面，是没写作业、是传纸条、是每天清晨、是初恋、是一起早八迟到。', '高中觉着我“正青春”，大学的“青春”像小白鼠被送进了实验室，毕业后才获得真正的自由。哦青春它毕业了，接着它沉睡了。', { h: '睡成了一首歌' }, '睡成了一首歌，唱起我难忘的回忆。睡成了一句话，好久不见，我的老同学。睡成了积灰的抽屉，在烧烤摊讲起曾经的笑话。我从马路边醒来，它看着斑马线问我：“你还记得妈妈牵着你的手过诺大的马路吧”。', '是的，旧歌半缺半逃，青春一舞一妖。'] },
       { id: 'mei-yu-maodun', img: 'photo-1447752875215-b2761acb3c5d', cap: '不管怎样，人生如戏', title: '美与矛盾的思考', date: '2024-03-28', cat: '思考', tags: ['艺术', '社会'],
-        body: ['货币交换导致的利益至上。人为什么有需求？起源于饥饿，终于艺术。资本运作模式为什么会产生？他依然控制着奴隶制度之后的财产。封建时代的落幕，揭开新时代。', '社会是如何形成的？矛盾产生规则，矛盾产生社会。如今的社会矛盾是“美的替代”，好像是解决美的时代。', '艺术的时代是否会落幕？爱也有艺术，来自意识，来自简单的生活。爱与艺术是共存的？她是值得被回忆的，会产生共鸣，因为共鸣就是画面被连续击穿，那么重复击穿是轻而易举的。它会落幕，再揭开无知时代。', '或许人没有必要需求之后，下一个文明便会诞生。不管怎样，人生如戏。'] }
+        body: ['货币交换导致的利益至上。人为什么有需求？起源于饥饿，终于艺术。资本运作模式为什么会产生？他依然控制着奴隶制度之后的财产。封建时代的落幕，揭开新时代。', '社会是如何形成的？矛盾产生规则，矛盾产生社会。如今的社会矛盾是“美的替代”，好像是解决美的时代。', '艺术的时代是否会落幕？爱也有艺术，来自意识，来自简单的生活。爱与艺术是共存的？她是值得被回忆的，会产生共鸣，因为共鸣就是画面被连续击穿，那么重复击穿是轻而易举的。它会落幕，再揭开无知时代。', { q: '或许人没有必要需求之后，下一个文明便会诞生。不管怎样，人生如戏。' } ] }
     ],
     life: [
       { date: '2026-10', place: '汕头 · 凤凰山', text: '上山收茶，住在茶农家，凌晨看做青。用心做文旅，做好茶，用长时间慢慢来。' },
@@ -359,7 +359,19 @@ const FX_CSS = `
   .post-img img{width:100%;display:block;border-radius:4px}
   .post-img figcaption{color:var(--mut);font-size:13px;margin-top:9px;text-align:center;letter-spacing:.08em}
   .art-thumb{width:78px;height:58px;object-fit:cover;border-radius:3px;flex:none;align-self:center}
-  @media(max-width:640px){.art-thumb{width:54px;height:44px}.post-img{margin:20px 0}}`;
+  @media(max-width:640px){.art-thumb{width:54px;height:44px}.post-img{margin:20px 0}}
+  /* --- v5: TOC + quote/code --- */
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  .toc{border:1px solid var(--line);border-radius:6px;padding:16px 20px 12px;margin:26px 0 4px;background:var(--card)}
+  .toc-t{font-size:12px;letter-spacing:.3em;color:var(--acc);margin-bottom:6px}
+  .toc a{display:flex;gap:12px;padding:7px 0;color:var(--ink);font-size:15px;border-bottom:1px dashed var(--line)}
+  .toc a:last-child{border-bottom:none}
+  .toc a span{color:var(--acc);font-family:"Noto Serif SC",serif}
+  .toc a.on{color:var(--acc)}
+  .post-h{font-family:"Noto Serif SC",serif;font-size:21px;margin:36px 0 4px;scroll-margin-top:96px}
+  .post-q{margin:28px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.9}
+  .post-code{background:#1c1c1e;color:#e8e8e8;border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:22px 0;font-family:ui-monospace,Menlo,Consolas,monospace}`;
 
 const FX_JS = `
 (function(){
@@ -421,6 +433,11 @@ const FX_JS = `
   }
   window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
 
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { tocLinks.forEach(function(l){ l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id); }); } }); }, { rootMargin: '-25% 0px -65% 0px' });
+    document.querySelectorAll('.post-h').forEach(function(h){ spy.observe(h); });
+  }
   var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.g-ph img,.about-ph img,.post-img img'));
   if (lbImgs.length) {
     var lb = document.createElement('div'); lb.className = 'lb';
@@ -550,8 +567,16 @@ function pageArticle(tk, a, views) {
   const pn = (newer || older) ? `<nav class="postnav">${newer ? `<a href="/article/${newer.id}"><span class="pn-k">← 较新一篇</span>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a class="r" href="/article/${older.id}"><span class="pn-k">较旧一篇 →</span>${esc(older.title)}</a>` : ''}</nav>` : '';
   const fig = f => `<figure class="post-img zoomimg"><img src="${IMG(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
   const cover = a.img ? fig({ img: a.img, cap: a.cap }) : '';
-  const bodyHtml = a.body.map(p => typeof p === 'string' ? `<p>${esc(p)}</p>` : fig(p)).join('');
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${bodyHtml}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
+  const heads = [];
+  const bodyHtml = a.body.map(p => {
+    if (typeof p === 'string') return `<p>${esc(p)}</p>`;
+    if (p.h) { heads.push(p.h); return `<h3 class="post-h" id="sec-${heads.length}">${esc(p.h)}</h3>`; }
+    if (p.q) return `<blockquote class="post-q">${esc(p.q)}</blockquote>`;
+    if (p.code) return `<pre class="post-code"><code>${esc(p.code)}</code></pre>`;
+    return fig(p);
+  }).join('');
+  const toc = heads.length >= 2 ? `<nav class="toc"><div class="toc-t">本 文 目 录</div>${heads.map((h, i) => `<a href="#sec-${i + 1}"><span>${i + 1}</span>${esc(h)}</a>`).join('')}</nav>` : '';
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${toc}${bodyHtml}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
 function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
