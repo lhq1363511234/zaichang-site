@@ -10,6 +10,7 @@ const DIR = __dirname;
 const DATA_DIR = process.env.DATA_DIR || DIR;
 const MSG_FILE = path.join(DATA_DIR, 'messages.json');
 const COUNT_FILE = path.join(DATA_DIR, 'counts.json');
+const LIKE_FILE = path.join(DATA_DIR, 'likes.json');
 
 function readJSON(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return dflt; } }
 function writeJSON(f, v) { try { fs.writeFileSync(f, JSON.stringify(v, null, 1)); } catch (e) {} }
@@ -371,7 +372,22 @@ const FX_CSS = `
   .toc a.on{color:var(--acc)}
   .post-h{font-family:"Noto Serif SC",serif;font-size:21px;margin:36px 0 4px;scroll-margin-top:96px}
   .post-q{margin:28px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.9}
-  .post-code{background:#1c1c1e;color:#e8e8e8;border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:22px 0;font-family:ui-monospace,Menlo,Consolas,monospace}`;
+  .post-code{background:#1c1c1e;color:#e8e8e8;border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:22px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+  /* --- v6: likes, share, dark/light mode --- */
+  .mode-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;width:30px;height:30px;font-size:15px;cursor:pointer;line-height:1;margin-left:10px;flex:none}
+  .post-actions{display:flex;gap:14px;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
+  .like-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 18px;font-size:14.5px;cursor:pointer;transition:all .25s ease}
+  .like-btn:hover{border-color:var(--acc);color:var(--acc)}
+  .like-btn.liked{background:var(--acc);border-color:var(--acc);color:#fff}
+  .share-wrap{position:relative;display:inline-block}
+  .share-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 18px;font-size:14.5px;cursor:pointer}
+  .share-btn:hover{border-color:var(--acc);color:var(--acc)}
+  .share-pop{position:absolute;left:0;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:40;white-space:nowrap}
+  .share-pop a,.share-pop button{background:none;border:none;color:var(--ink);font-size:14px;padding:6px 10px;cursor:pointer;border-radius:5px;font-family:inherit}
+  .share-pop a:hover,.share-pop button:hover{background:var(--line)}
+  html[data-mode="dark"] body[data-theme="zhijian"]{--bg:#17140F;--ink:#ECE6D9;--mut:#A39A87;--acc:#C86A58;--line:#38322A;--card:#211D16}
+  html[data-mode="dark"] body[data-theme="shanwai"]{--bg:#141713;--ink:#E4E9DC;--mut:#99A48C;--acc:#93AC7F;--line:#2E352B;--card:#1D221B}
+  html[data-mode="light"] body[data-theme="yehang"]{--bg:#F4F1EA;--ink:#211D16;--mut:#6E675C;--acc:#9A742A;--line:#E2DAC9;--card:#FBF8F1}`;
 
 const FX_JS = `
 (function(){
@@ -432,6 +448,39 @@ const FX_JS = `
     });
   }
   window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
+  var modeBtn = document.getElementById('modeBtn');
+  if (modeBtn) modeBtn.addEventListener('click', function(){
+    var cur = document.documentElement.dataset.mode || (document.body.dataset.theme === 'yehang' ? 'dark' : 'light');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.mode = next;
+    document.cookie = 'mode=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
+  });
+  var likeBtn = document.querySelector('.like-btn');
+  if (likeBtn) {
+    var lid = likeBtn.getAttribute('data-like');
+    if (document.cookie.split(';').some(function(c){ return c.indexOf('liked_') > -1 && c.indexOf(lid) > -1; })) likeBtn.classList.add('liked');
+    likeBtn.addEventListener('click', function(){
+      if (likeBtn.classList.contains('liked')) return;
+      fetch('/like/' + lid, { method: 'POST' }).then(function(r){ return r.json(); }).then(function(d){ likeBtn.querySelector('.like-n').textContent = d.likes; likeBtn.classList.add('liked'); }).catch(function(){});
+    });
+  }
+  var shareBtn = document.querySelector('.share-btn');
+  if (shareBtn) {
+    var pop = document.querySelector('.share-pop');
+    shareBtn.addEventListener('click', function(){
+      var url = window.location.href, title = document.title;
+      if (navigator.share) { navigator.share({ title: title, url: url }).catch(function(){}); return; }
+      pop.querySelector('.sh-weibo').href = 'https://service.weibo.com/share/share.php?url=' + encodeURIComponent(url) + '&title=' + encodeURIComponent(title);
+      pop.querySelector('.sh-x').href = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title);
+      pop.hidden = !pop.hidden;
+    });
+    var cpBtn = document.querySelector('.sh-copy');
+    cpBtn.addEventListener('click', function(){
+      function done(){ cpBtn.textContent = '已复制'; setTimeout(function(){ cpBtn.textContent = '复制链接'; pop.hidden = true; }, 1200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(window.location.href).then(done).catch(done); }
+      else { var ta = document.createElement('textarea'); ta.value = window.location.href; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} ta.remove(); done(); }
+    });
+  }
 
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
   if (tocLinks.length && 'IntersectionObserver' in window) {
@@ -499,10 +548,10 @@ function layout(tk, title, active, body, fx) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="在场 PRESENCE"><meta property="og:title" content="${esc(title)} · 在场 PRESENCE"><meta property="og:description" content="${esc(t.slogan)} 卢华庆 vinci 的个人网站。"><meta property="og:image" content="${HERO_IMG[tk]}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23A6493B'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FAF8F3' font-family='serif'%3E在%3C/text%3E%3C/svg%3E">
 ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
-<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
+<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
-<nav class="main">${nav}</nav><span class="themes">${tswitch}</span></div></header>
+<nav class="main">${nav}</nav><span class="themes">${tswitch}</span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button></div></header>
 <main class="wrap" id="main">${body}</main>
 <footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
 <script>${FX_JS}</script>
@@ -559,7 +608,7 @@ function pageJournal(tk) {
   const chips = `<div class="chips">${cats.map((c, i) => `<button type="button" class="chip${i === 0 ? ' on' : ''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   return layout(tk, '文章', '/journal', `<h2 class="sec rv-mask">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${chips}${articleRows(tk, t.articles)}`);
 }
-function pageArticle(tk, a, views) {
+function pageArticle(tk, a, views, likes) {
   const list = THEMES[tk].articles;
   const idx = list.findIndex(x => x.id === a.id);
   const newer = idx > 0 ? list[idx - 1] : null;
@@ -576,7 +625,7 @@ function pageArticle(tk, a, views) {
     return fig(p);
   }).join('');
   const toc = heads.length >= 2 ? `<nav class="toc"><div class="toc-t">本 文 目 录</div>${heads.map((h, i) => `<a href="#sec-${i + 1}"><span>${i + 1}</span>${esc(h)}</a>`).join('')}</nav>` : '';
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${toc}${bodyHtml}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${toc}${bodyHtml}<div class="post-actions"><button type="button" class="like-btn" data-like="${a.id}" aria-label="给这篇文章点赞">♥ <span class="like-n">${likes || 0}</span></button><span class="share-wrap"><button type="button" class="share-btn">分享</button><span class="share-pop" hidden><a class="sh-weibo" target="_blank" rel="noopener">微博</a><a class="sh-x" target="_blank" rel="noopener">X</a><button type="button" class="sh-copy">复制链接</button></span></span></div></article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
 function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
@@ -654,6 +703,30 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (p === '/sitemap.xml') {
+    const base = 'https://' + (req.headers.host || 'zaichang-768q.onrender.com');
+    const urls = ['/', '/about', '/life', '/journal', '/works', '/collections', '/contact'].map(u => `<url><loc>${base}${u}</loc></url>`);
+    THEMES.zhijian.articles.forEach(a => urls.push(`<url><loc>${base}/article/${a.id}</loc><lastmod>${a.date}</lastmod></url>`));
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+    return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
+  }
+  if (p === '/robots.txt') {
+    const base = 'https://' + (req.headers.host || 'zaichang-768q.onrender.com');
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('User-agent: *\nAllow: /\nSitemap: ' + base + '/sitemap.xml\n');
+  }
+  const lm = p.match(/^\/like\/([a-z0-9-]+)$/);
+  if (lm && req.method === 'POST') {
+    const a = THEMES[tk].articles.find(x => x.id === lm[1]);
+    if (!a) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
+    const likes = readJSON(LIKE_FILE, {});
+    const key = tk + ':' + a.id;
+    const mark = 'liked_' + tk + '_' + a.id;
+    const has = (req.headers.cookie || '').split(';').some(c => c.trim().indexOf(mark + '=') === 0);
+    if (!has) { likes[key] = (likes[key] || 0) + 1; writeJSON(LIKE_FILE, likes); }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': mark + '=1; Path=/; Max-Age=31536000; SameSite=Lax' });
+    return res.end(JSON.stringify({ likes: likes[key] || 0 }));
+  }
   const m = p.match(/^\/article\/([a-z0-9-]+)$/);
   if (m) {
     const a = THEMES[tk].articles.find(x => x.id === m[1]);
@@ -662,7 +735,8 @@ const server = http.createServer((req, res) => {
       const key = tk + ':' + a.id;
       counts[key] = (counts[key] || 0) + 1;
       writeJSON(COUNT_FILE, counts);
-      return send(res, 200, pageArticle(tk, a, counts[key]));
+      const likes = readJSON(LIKE_FILE, {});
+      return send(res, 200, pageArticle(tk, a, counts[key], likes[key] || 0));
     }
   }
   return send(res, 404, page404(tk));
