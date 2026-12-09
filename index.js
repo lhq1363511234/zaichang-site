@@ -419,6 +419,7 @@ const FX_JS = `
       setTimeout(function(){ window.location.href = a.href; }, 190);
     });
   }
+  window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
 
   var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.g-ph img,.about-ph img,.post-img img'));
   if (lbImgs.length) {
