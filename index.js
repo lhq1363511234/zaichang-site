@@ -243,18 +243,40 @@ const FX_CSS = `
   .tilt:hover{box-shadow:0 22px 44px rgba(20,18,12,.20)}
   .tilt:hover::after{opacity:1}
   [data-theme="yehang"] .tilt:hover{box-shadow:0 22px 44px rgba(0,0,0,.55)}
-  .tilt>*{transform:translateZ(24px)}
+  @media(pointer:fine){.tilt>*{transform:translateZ(24px)}}
   .mag{display:inline-block;transition:transform .25s ease}
   .about-ph{margin:30px 0;aspect-ratio:16/8;border-radius:3px}
-  @media(max-width:640px){.cine{min-height:86vh}.g-row{grid-template-columns:1fr}.g-row.flip .g-ph{order:0}.cine-vert{display:none}}
+  @media(max-width:700px){
+    .wrap{padding:0 16px}
+    .site-in{gap:10px;padding:12px 0}
+    .brand{font-size:19px}
+    nav.main{order:3;flex-basis:100%;margin-left:0;gap:8px 16px;font-size:14.5px;padding-top:2px}
+    .themes{order:2;margin-left:auto}
+    .themes a{padding:2px 9px}
+    .cine{min-height:86vh}
+    .cine-in{padding:0 16px 11vh}
+    .cine-kick{font-size:11px;letter-spacing:.34em}
+    .cine-title{font-size:clamp(36px,11vw,54px)}
+    .cine-sub{font-size:16px}
+    .cine-meta{gap:8px 20px;font-size:12px;letter-spacing:.18em}
+    .g-row{grid-template-columns:1fr;gap:14px;margin:30px 0}
+    .g-row.flip .g-ph{order:0}
+    .g-tx p{font-size:16px}
+    .about-ph{aspect-ratio:4/3}
+    h2.sec{margin:36px 0 4px}
+    .grid{grid-template-columns:1fr}
+    article.post h1{font-size:27px}
+  }
+  @media(max-width:640px){.cine-vert{display:none}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}.rv,.rv-mask{opacity:1;transform:none;clip-path:none}.cine-title .ln>span{transform:none}.plx img,.zoomimg img{transform:none}}`;
 
 const FX_JS = `
 (function(){
   var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(pointer: fine)').matches;
-  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .05, rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.rv,.rv-mask,.zoomimg').forEach(function(el){ io.observe(el); });
+  setTimeout(function(){ document.querySelectorAll('.rv:not(.in),.rv-mask:not(.in),.zoomimg:not(.in)').forEach(function(el){ el.classList.add('in'); }); }, 2200);
   if (!rm) {
     var px = Array.prototype.slice.call(document.querySelectorAll('[data-plx]'));
     var bgw = document.querySelector('.cine-bgwrap');
@@ -290,7 +312,7 @@ function layout(tk, title, active, body, fx) {
   const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
-<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
+<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
 <nav class="main">${nav}</nav><span class="themes">${tswitch}</span></div></header>
 <main class="wrap">${body}</main>
