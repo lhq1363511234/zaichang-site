@@ -26,11 +26,11 @@ const THEMES = {
       '往后想做的事：把茶慢慢做成品牌，把 InSpace 做成一个人人都能安放记忆的空间。目标写在这里，算数。'
     ],
     articles: [
-      { id: 'blg-duoguan', title: 'BLG夺冠，英雄联盟的故事还剩多少？', date: '2026-11-15', cat: '随笔', tags: ['电竞', '团队', '在场'],
-        body: ['我永远会为人类团队协作的精神而十分感动。我永远会为人心往一处使的力量而落泪。', '上单选手阿Bin，在众人眼里和评价中，他一直都很优秀，也十分热爱电竞。我们看到了他这么多年在电竞生涯的前几年，在对局中猛得不像话，好像还缺少一丝曾经的世界冠军上单圣枪哥（EDG）的团队精神。而他今天终于获得了这份精神和运气。恭喜他，终得世界第一上单！', '第二个让我感动的画面是ON玩牛头的那一局。当然，萨勒芬妮那一局也是太帅了。那控制链满满当当，一环又一环。Knight奥术风暴的范围，堪比防御塔的圆圈范围，在S赛上我是第一次见到。没有五个人的协作，就没有维克托奥术风暴那巨大的圆圈范围伤害。', '无论ON拿青钢影打出0/8，还是Viper被线杀，总会有好的一面去承接这份失利。或许萨勒芬妮大招拯救世界，或许是ADC玩法师岩雀的关键岩突，或许是被压了两千经济差的霞，在团战里把输出全部打满，咱们上中野仍然势如破竹。卡牌大师的黄牌像是让时间静止，让我们看见电竞精神与团队精神，让我们看见并诉说着即将过去的LPL赛区战队与英雄联盟（LOL）的故事，以及种种羁绊。一切都是那么刚刚好。', '谁知道呢？2024年的Xun和ON，咱们的中国队长和辅助，貌似都曾被骂过，但今年，他们做到了。如果我们承受了种种质疑，需要如何去证明自己？那么，Chovy又如何？韩国LCK一号种子的中单，心中的遗憾又该如何释怀？', '如今社会的个体化，让很多人感到孤单。有的人会选择养一只小猫，有的人会选择电子竞技游戏。大多数人的社交范围，都在互联网这张巨大的网上。而那种我说不出来的、多人共同拥有的“心之力”精神，在现实生活中似乎少了很多。', '那种感觉，就好像是演唱会上万人齐唱一首歌，萤火虫齐聚成一团光，小蚂蚁齐心协力过河。你们懂不懂？人们的意识好像是连接在一起了。我觉得，这种意识连接的魅力是无限的，它能创造奇迹。无论结果，人们都愿意向前，愿意同频。这种力量会让人幸福、开心、感动，也会让我落泪。', '所以，我希望人们能够多多走进现实世界，去感受自然，重新感受人与人之间的温暖。我在用Codex coding一个这样的数字精神家园——opctoai.com。我在上面呼吁大家去创建一个有温度的临时空间：比如现实中的列车、一家餐馆；再比如，可以保存过去的加沙数字空间和人文历史。', '让我们去翻越这片由AI与代码盛行所造就的情感荒漠！', '最后，星星之火，可以燎原！'] },
-      { id: 'qingchun-dubai', title: '青春独白', date: '2024-03-28', cat: '随笔', tags: ['青春', '回忆'],
-        body: ['从道路的一旁开始，那时我学会了独自“先看左，后看右”的过马路，嗯马路上是有规矩的，“你”不许撞我，我可是走在斑马线上的！', '再过几年，自行车也让我玩的遍体鳞伤，我想膝盖换掉漆应该是“它”稳赚不赔。', '直到今天我恍然大悟，我的青春一点点在逝去，高中毕业季在放声歌唱我想那就是青春，再比如大学和室友一起开黑也很nice。', '在青年旅社一首首歌让我想起过去，这就是我曾经很喜欢的歌啊---《当》《傲寒》《南山南》《小情歌》慢慢的也成为了我们心中传唱的老歌。', '青春在我脑力里浮现了许多画面，是没写作业、是传纸条、是每天清晨、是初恋、是一起早八迟到。', '高中觉着我“正青春”，大学的“青春”像小白鼠被送进了实验室，毕业后才获得真正的自由。哦青春它毕业了，接着它沉睡了。', '睡成了一首歌，唱起我难忘的回忆。睡成了一句话，好久不见，我的老同学。睡成了积灰的抽屉，在烧烤摊讲起曾经的笑话。我从马路边醒来，它看着斑马线问我：“你还记得妈妈牵着你的手过诺大的马路吧”。', '是的，旧歌半缺半逃，青春一舞一妖。'] },
-      { id: 'mei-yu-maodun', title: '美与矛盾的思考', date: '2024-03-28', cat: '思考', tags: ['艺术', '社会'],
+      { id: 'blg-duoguan', img: 'photo-1519681393784-d120267933ba', cap: '人心往一处使', title: 'BLG夺冠，英雄联盟的故事还剩多少？', date: '2026-11-15', cat: '随笔', tags: ['电竞', '团队', '在场'],
+        body: ['我永远会为人类团队协作的精神而十分感动。我永远会为人心往一处使的力量而落泪。', '上单选手阿Bin，在众人眼里和评价中，他一直都很优秀，也十分热爱电竞。我们看到了他这么多年在电竞生涯的前几年，在对局中猛得不像话，好像还缺少一丝曾经的世界冠军上单圣枪哥（EDG）的团队精神。而他今天终于获得了这份精神和运气。恭喜他，终得世界第一上单！', '第二个让我感动的画面是ON玩牛头的那一局。当然，萨勒芬妮那一局也是太帅了。那控制链满满当当，一环又一环。Knight奥术风暴的范围，堪比防御塔的圆圈范围，在S赛上我是第一次见到。没有五个人的协作，就没有维克托奥术风暴那巨大的圆圈范围伤害。', { img: 'photo-1433086966358-54859d0ed716', cap: '没有五个人的协作，就没有那一环扣一环' }, '无论ON拿青钢影打出0/8，还是Viper被线杀，总会有好的一面去承接这份失利。或许萨勒芬妮大招拯救世界，或许是ADC玩法师岩雀的关键岩突，或许是被压了两千经济差的霞，在团战里把输出全部打满，咱们上中野仍然势如破竹。卡牌大师的黄牌像是让时间静止，让我们看见电竞精神与团队精神，让我们看见并诉说着即将过去的LPL赛区战队与英雄联盟（LOL）的故事，以及种种羁绊。一切都是那么刚刚好。', '谁知道呢？2024年的Xun和ON，咱们的中国队长和辅助，貌似都曾被骂过，但今年，他们做到了。如果我们承受了种种质疑，需要如何去证明自己？那么，Chovy又如何？韩国LCK一号种子的中单，心中的遗憾又该如何释怀？', '如今社会的个体化，让很多人感到孤单。有的人会选择养一只小猫，有的人会选择电子竞技游戏。大多数人的社交范围，都在互联网这张巨大的网上。而那种我说不出来的、多人共同拥有的“心之力”精神，在现实生活中似乎少了很多。', { img: 'photo-1472214103451-9374bd1c798e', cap: '去感受自然，重新感受人与人之间的温暖' }, '那种感觉，就好像是演唱会上万人齐唱一首歌，萤火虫齐聚成一团光，小蚂蚁齐心协力过河。你们懂不懂？人们的意识好像是连接在一起了。我觉得，这种意识连接的魅力是无限的，它能创造奇迹。无论结果，人们都愿意向前，愿意同频。这种力量会让人幸福、开心、感动，也会让我落泪。', '所以，我希望人们能够多多走进现实世界，去感受自然，重新感受人与人之间的温暖。我在用Codex coding一个这样的数字精神家园——opctoai.com。我在上面呼吁大家去创建一个有温度的临时空间：比如现实中的列车、一家餐馆；再比如，可以保存过去的加沙数字空间和人文历史。', '让我们去翻越这片由AI与代码盛行所造就的情感荒漠！', '最后，星星之火，可以燎原！'] },
+      { id: 'qingchun-dubai', img: 'photo-1469474968028-56623f02e42e', cap: '青春一舞一妖', title: '青春独白', date: '2024-03-28', cat: '随笔', tags: ['青春', '回忆'],
+        body: ['从道路的一旁开始，那时我学会了独自“先看左，后看右”的过马路，嗯马路上是有规矩的，“你”不许撞我，我可是走在斑马线上的！', '再过几年，自行车也让我玩的遍体鳞伤，我想膝盖换掉漆应该是“它”稳赚不赔。', '直到今天我恍然大悟，我的青春一点点在逝去，高中毕业季在放声歌唱我想那就是青春，再比如大学和室友一起开黑也很nice。', { img: 'photo-1470071459604-3b5ec3a7fe05', cap: '睡成了一首歌，唱起我难忘的回忆' }, '在青年旅社一首首歌让我想起过去，这就是我曾经很喜欢的歌啊---《当》《傲寒》《南山南》《小情歌》慢慢的也成为了我们心中传唱的老歌。', '青春在我脑力里浮现了许多画面，是没写作业、是传纸条、是每天清晨、是初恋、是一起早八迟到。', '高中觉着我“正青春”，大学的“青春”像小白鼠被送进了实验室，毕业后才获得真正的自由。哦青春它毕业了，接着它沉睡了。', '睡成了一首歌，唱起我难忘的回忆。睡成了一句话，好久不见，我的老同学。睡成了积灰的抽屉，在烧烤摊讲起曾经的笑话。我从马路边醒来，它看着斑马线问我：“你还记得妈妈牵着你的手过诺大的马路吧”。', '是的，旧歌半缺半逃，青春一舞一妖。'] },
+      { id: 'mei-yu-maodun', img: 'photo-1447752875215-b2761acb3c5d', cap: '不管怎样，人生如戏', title: '美与矛盾的思考', date: '2024-03-28', cat: '思考', tags: ['艺术', '社会'],
         body: ['货币交换导致的利益至上。人为什么有需求？起源于饥饿，终于艺术。资本运作模式为什么会产生？他依然控制着奴隶制度之后的财产。封建时代的落幕，揭开新时代。', '社会是如何形成的？矛盾产生规则，矛盾产生社会。如今的社会矛盾是“美的替代”，好像是解决美的时代。', '艺术的时代是否会落幕？爱也有艺术，来自意识，来自简单的生活。爱与艺术是共存的？她是值得被回忆的，会产生共鸣，因为共鸣就是画面被连续击穿，那么重复击穿是轻而易举的。它会落幕，再揭开无知时代。', '或许人没有必要需求之后，下一个文明便会诞生。不管怎样，人生如戏。'] }
     ],
     life: [
@@ -60,11 +60,11 @@ const THEMES = {
       '目标不变：一年一百万，三条线并行，每月按实际到账调权重。'
     ],
     articles: [
-      { id: 'pianjian', title: '偏见', date: '2025-05-02', cat: '思考', tags: ['阅读', '生命'],
+      { id: 'pianjian', img: 'photo-1493246507139-91e8fad9978e', cap: '偏见也正是我活下去的力量', title: '偏见', date: '2025-05-02', cat: '思考', tags: ['阅读', '生命'],
         body: ['社会环境带给我们些许“偏见”，但这些偏见也正是我活下去的力量。', '就像读某位作者的书，感受到了沉浸到了他的世界，也就是成为了他。“成为”了多位作家，也成为了“千人千面”的人。', '虽然有些力量是有失偏颇，但我还是觉得“生命只有一次”，所谓的“偏见”在生命历程中也只不过昙花一现。'] },
-      { id: 'xiang-wenti', title: '像问题，像答案', date: '2024-01-23', cat: '思考', tags: ['选择', '热爱'],
+      { id: 'xiang-wenti', img: 'photo-1502082553048-f009c37129b9', cap: '落差的多了，也就强大了', title: '像问题，像答案', date: '2024-01-23', cat: '思考', tags: ['选择', '热爱'],
         body: ['俺们是不是需要在旷野和轨道之间折中，能说出这句话的人，肯定是坚定的选择做了他相信的事。', '人生有好多个决定，犹豫中选择。有人坚定，有人质疑。有人告诉我该怎么做。总犹豫不决，也有悟醒的时刻。', '当我们在犹豫时，如何寻找方向，做个恰当的选择。我们有很多理由，去热爱所有。方向和选择可以忘去，心灵会指引自己行动。', '但厌恶就是厌恶，厌恶如何成为热爱，不可能。做最不喜欢的事就像和人相处，直接说情绪话，听到感受。自己听见，别人听见。多试试，不同的角度，声音。那自己讨厌的事能不能说说感受，再找一万个理由去热爱。', '心理素质需要去感受落差，落差的多了，也就强大了。'] },
-      { id: 'renmaili', title: '人脉力三点', date: '2023-02-18', cat: '日志', tags: ['人脉', '真诚'],
+      { id: 'renmaili', img: 'photo-1469474968028-56623f02e42e', cap: '为他人创造价值是引路灯', title: '人脉力三点', date: '2023-02-18', cat: '日志', tags: ['人脉', '真诚'],
         body: ['这个视频里可以发现纯真。从根本上讲，培养人脉力的核心观念就是以下三点：', '1. 保有一颗孩童般的好奇心，对世界、对他人真正地感兴趣，渴望通过人和人的交往看到更加广阔的世界，通过对人的深入了解而认识他们的本真。', '2. 真诚、温暖是敲门砖。把你的真诚用言语、用行动，传达给对方，让对方感受到你的光和温度，被你吸引。', '3. 为他人创造价值是引路灯。做事绝不要从利己和功利的角度出发，而是首先想到如何为对方创造价值。'] }
     ],
     life: [
@@ -92,21 +92,21 @@ const THEMES = {
       '这个站就像山里的一个小院：文章是晾着的茶，生活记录是墙上的照片。你路过，坐一会儿也好。'
     ],
     articles: [
-      { id: 'suipian-shidai', title: '碎片时代', date: '2025-06-20', cat: '手记', tags: ['古琴', '众生'],
+      { id: 'suipian-shidai', img: 'photo-1493246507139-91e8fad9978e', cap: '见种种色，知古琴心', title: '碎片时代', date: '2025-06-20', cat: '手记', tags: ['古琴', '众生'],
         body: ['碎片时代，虚妄偏行。', '见种种色，知古琴心。', '是众众生，是种种色。'] },
-      { id: 'duanwu', title: '端午', date: '2025-06-02', cat: '手记', tags: ['端午', '诗'],
+      { id: 'duanwu', img: 'photo-1472214103451-9374bd1c798e', cap: '烛灭更越浅', title: '端午', date: '2025-06-02', cat: '手记', tags: ['端午', '诗'],
         body: ['风', '摇知瓦碎前', '戏屏知觉容', '烛灭更越浅', '醉得情难堪'] },
-      { id: 'changan', title: '长安', date: '2025-05-14', cat: '手记', tags: ['长安', '诗'],
+      { id: 'changan', img: 'photo-1506905925346-21bda4d32df4', cap: '用飘灯来思念，希望', title: '长安', date: '2025-05-14', cat: '手记', tags: ['长安', '诗'],
         body: ['我的心声，是被赋予的，是歌词，是风水，用飘灯来思念，希望。', '我的心声，来的突然，一瓣云彩，一瓣心安。'] },
-      { id: 'yuanxing-sanzhang', title: '远行三章', date: '2025-04-13', cat: '手记', tags: ['远行', '诗'],
+      { id: 'yuanxing-sanzhang', img: 'photo-1469474968028-56623f02e42e', cap: '边界是铅笔画的', title: '远行三章', date: '2025-04-13', cat: '手记', tags: ['远行', '诗'],
         body: ['逃', '把身份证烧成灰', '买一张站票去战国', '在邯郸学步的人潮里', '故意走丢', '见', '雪山教我吃盐', '沙漠教我流血', '所有地图突然开始忏悔——', '“边界是铅笔画的”', '归', '背包里长出新的脊椎骨', '旧鞋底藏着', '所有迷路的正确方式'] },
-      { id: 'qiu-yun-shuo', title: '球，云说', date: '2024-05-09', cat: '手记', tags: ['自由', '诗'],
+      { id: 'qiu-yun-shuo', img: 'photo-1433086966358-54859d0ed716', cap: '书，你说：已过三秋', title: '球，云说', date: '2024-05-09', cat: '手记', tags: ['自由', '诗'],
         body: ['球，云说：你爱自由', '线，我想：画过宇宙', '灯，铁道：海水悠悠', '书，你说：已过三秋'] },
-      { id: 'chuangzuo', title: '创作', date: '2024-03-28', cat: '手记', tags: ['雨', '诗'],
+      { id: 'chuangzuo', img: 'photo-1447752875215-b2761acb3c5d', cap: '它没有具体地址，没有名字', title: '创作', date: '2024-03-28', cat: '手记', tags: ['雨', '诗'],
         body: ['我听见雨在创作', '风在诉说', '连光也证明', '山跨越海誓', '街角的某个位置', '雨在流逝', '叶散落下来也被待逝', '一石，一时', '水流向它的城市', '擦拭地的伤痕', '作着秋天的诗', '连风也证明', '它没有具体地址', '没有名字'] },
-      { id: 'bu-shi-zhenshi', title: '这不是我的真实', date: '2022-05-11', cat: '手记', tags: ['城市', '诗'],
+      { id: 'bu-shi-zhenshi', img: 'photo-1470071459604-3b5ec3a7fe05', cap: '不过语言是你的，也是我的', title: '这不是我的真实', date: '2022-05-11', cat: '手记', tags: ['城市', '诗'],
         body: ['从清晨到夜晚的事实', '小区路口的铁栅栏今天不见了', '洒水车继在红灯下清洗路面', '我等的131公交没有贴近我的脸', '路过一片花海我片刻相望', '望着的是那座圆柱体还有旧工业', '崭新的马路旁红绿灯没再亮', '比我大四十岁的人在拍夕阳', '路过桥上的行人忽然的看向水面', '哦那是五月初的月亮', '湖面的上的真实在抵抗我的内心', '湖面下的转弯是我想要的即兴', '我的真实没有言喻', '不过语言是你的，也是我的。'] },
-      { id: 'yueliang-xiaxue', title: '月亮会下雪', date: '2021-01-09', cat: '手记', tags: ['月亮', '诗'],
+      { id: 'yueliang-xiaxue', img: 'photo-1519681393784-d120267933ba', cap: '希望月亮上的雪不会融化', title: '月亮会下雪', date: '2021-01-09', cat: '手记', tags: ['月亮', '诗'],
         body: ['有时候是月牙形状的下，有时候是一点点下。十五号那天雪很大，没有风。我知道她被挟持着，我只能幻想。夜晚的星星在讲话，明天的太阳不晒，很快就能看到月亮，希望月亮上的雪不会融化。', '我有一个办法，买一个胖娃娃再讲个笑话，求太阳放了她。太阳讲了句：“我不是小丑，不会变戏法。月亮会明白遗憾就像她身上的雪，就是人类所说的‘阴晴圆缺’。”可是“如果失去再得到，雪是不是洁白无瑕”，月亮该不该出家。', '说说生活吧。牛（人）和土，水和舌，食也，皆言财不务，奢如鱼跃龙门。', '最近风大，月亮的雪会不会跳舞，鱼会不会被冻住。时间快点长大，春天最好不会过期，会有人来改变一切，包括我们的生活。美好不多，但终于孤独战胜了意外。我们都能成为彩虹，也像月牙弯弯，独自晚安。'] }
     ],
     life: [
@@ -353,7 +353,13 @@ const FX_CSS = `
   .chip:hover{color:var(--acc);border-color:var(--acc);filter:none}
   .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
   .nf-code{font-size:clamp(90px,22vw,170px);font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--acc);letter-spacing:.04em;margin-top:7vh}
-  .work-idx{font-family:"Noto Serif SC",serif;font-size:30px;color:var(--acc);opacity:.5;line-height:1}`;
+  .work-idx{font-family:"Noto Serif SC",serif;font-size:30px;color:var(--acc);opacity:.5;line-height:1}
+  /* --- v4: article imagery --- */
+  .post-img{margin:28px 0}
+  .post-img img{width:100%;display:block;border-radius:4px}
+  .post-img figcaption{color:var(--mut);font-size:13px;margin-top:9px;text-align:center;letter-spacing:.08em}
+  .art-thumb{width:78px;height:58px;object-fit:cover;border-radius:3px;flex:none;align-self:center}
+  @media(max-width:640px){.art-thumb{width:54px;height:44px}.post-img{margin:20px 0}}`;
 
 const FX_JS = `
 (function(){
@@ -414,7 +420,7 @@ const FX_JS = `
     });
   }
 
-  var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.g-ph img,.about-ph img'));
+  var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.g-ph img,.about-ph img,.post-img img'));
   if (lbImgs.length) {
     var lb = document.createElement('div'); lb.className = 'lb';
     lb.innerHTML = '<img alt=""><div class="lb-cap"></div><button type="button" class="lb-btn lb-prev" aria-label="上一张">‹</button><button type="button" class="lb-btn lb-next" aria-label="下一张">›</button><button type="button" class="lb-btn lb-close" aria-label="关闭">✕</button>';
@@ -498,7 +504,7 @@ function heroHTML(tk) {
 }
 function articleRows(tk, list) {
   const t = THEMES[tk];
-  return list.map((a, i) => `<div class="art-row rv" data-cat="${esc(a.cat)}" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
+  return list.map((a, i) => `<div class="art-row rv" data-cat="${esc(a.cat)}" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div>${a.img ? `<img class="art-thumb" src="${IMG(a.img)}" alt="" loading="lazy">` : ''}<div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
 }
 function workCards(t, rv) {
   return `<div class="grid">${t.works.map((w, i) => `<div class="card tilt${rv ? ' rv' : ''}"${rv ? ` style="--d:${(i * 0.09).toFixed(2)}s"` : ''}><div class="work-idx">${String(i + 1).padStart(2, '0')}</div><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
@@ -541,7 +547,10 @@ function pageArticle(tk, a, views) {
   const newer = idx > 0 ? list[idx - 1] : null;
   const older = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   const pn = (newer || older) ? `<nav class="postnav">${newer ? `<a href="/article/${newer.id}"><span class="pn-k">← 较新一篇</span>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a class="r" href="/article/${older.id}"><span class="pn-k">较旧一篇 →</span>${esc(older.title)}</a>` : ''}</nav>` : '';
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
+  const fig = f => `<figure class="post-img zoomimg"><img src="${IMG(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
+  const cover = a.img ? fig({ img: a.img, cap: a.cap }) : '';
+  const bodyHtml = a.body.map(p => typeof p === 'string' ? `<p>${esc(p)}</p>` : fig(p)).join('');
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${bodyHtml}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
 function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
