@@ -190,9 +190,11 @@ const ABOUT_IMG = { zhijian: IMG('photo-1472214103451-9374bd1c798e'), yehang: IM
 
 const FX_CSS = `
   html{scroll-behavior:smooth} body{overflow-x:hidden}
-  main{animation:pageIn .55s ease both}
+  ::selection{background:var(--acc);color:#fff}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  main{animation:pageIn .55s ease backwards}
   @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  header.site{animation:fadeDown .8s .05s ease both}
+  header.site{animation:fadeDown .8s .05s ease backwards}
   @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
   /* --- cinematic hero --- */
   .cine{position:relative;min-height:92vh;width:100vw;margin-left:calc(50% - 50vw);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
@@ -268,7 +270,60 @@ const FX_CSS = `
     article.post h1{font-size:27px}
   }
   @media(max-width:640px){.cine-vert{display:none}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}.rv,.rv-mask{opacity:1;transform:none;clip-path:none}.cine-title .ln>span{transform:none}.plx img,.zoomimg img{transform:none}}`;
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}.rv,.rv-mask{opacity:1;transform:none;clip-path:none}.cine-title .ln>span{transform:none}.plx img,.zoomimg img{transform:none}}
+  /* --- v2: glass nav / cursor / lightbox / micro-interactions --- */
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:2px;z-index:60;background:var(--acc);transform-origin:0 50%;animation:loadbar 1.1s cubic-bezier(.19,.7,.22,1) .05s backwards}
+  @keyframes loadbar{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(.82);opacity:1}100%{transform:scaleX(1);opacity:0}}
+  header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid transparent;transition:border-color .35s,box-shadow .35s}
+  header.site.scrolled{border-bottom-color:var(--line);box-shadow:0 10px 34px rgba(20,18,12,.08)}
+  [data-theme="yehang"] header.site.scrolled{box-shadow:0 10px 34px rgba(0,0,0,.45)}
+  nav.main a{position:relative}
+  nav.main a::after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:100% 50%;transition:transform .35s cubic-bezier(.19,.7,.22,1)}
+  nav.main a:hover::after,nav.main a.on::after{transform:scaleX(1);transform-origin:0 50%}
+  .art-row a strong{background-image:linear-gradient(currentColor,currentColor);background-size:0% 1px;background-repeat:no-repeat;background-position:0 96%;transition:background-size .45s cubic-bezier(.19,.7,.22,1)}
+  .art-row:hover a strong{background-size:100% 1px}
+  .art-row{transition:transform .35s ease}
+  .art-row:hover{transform:translateX(4px)}
+  button{transition:filter .2s ease,transform .15s ease}
+  button:hover{filter:brightness(1.08)}
+  button:active{transform:scale(.97)}
+  input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+  .tag{transition:color .25s,border-color .25s}
+  .tag:hover{color:var(--acc);border-color:var(--acc)}
+  footer{animation:pageIn .8s .15s ease backwards}
+  .cine-bg{filter:blur(14px) brightness(.86);animation:kb 26s ease-in-out infinite alternate,cinebg 1.9s ease .05s forwards}
+  @keyframes cinebg{to{filter:blur(0) brightness(1)}}
+  [data-theme="zhijian"] .cine-title .ln:last-child>span{background:linear-gradient(92deg,var(--ink) 20%,var(--acc) 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  [data-theme="shanwai"] .cine-title .ln:last-child>span{background:linear-gradient(92deg,var(--ink) 25%,var(--acc) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  [data-theme="yehang"] .cine-title .ln:last-child>span{background:linear-gradient(92deg,var(--ink) 15%,var(--acc) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .cine-sub.split{animation:none}
+  .cine-sub .ch{opacity:0;display:inline-block;animation:fadeUp .55s ease forwards}
+  .glow{position:fixed;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 13%,transparent) 0%,transparent 62%);transform:translate(-50%,-50%);opacity:0;transition:opacity 1.2s ease}
+  main,footer{position:relative;z-index:1}
+  html.has-cursor body,html.has-cursor a,html.has-cursor button,html.has-cursor .themes a{cursor:none}
+  html.has-cursor input,html.has-cursor textarea{cursor:text}
+  .cur-dot,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99;border-radius:50%;transform:translate(-50%,-50%)}
+  .cur-dot{width:6px;height:6px;background:var(--acc)}
+  .cur-ring{width:34px;height:34px;border:1px solid color-mix(in srgb,var(--acc) 65%,transparent);transition:width .25s,height .25s,border-color .25s,background .25s}
+  .cur-ring.big{width:56px;height:56px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+  @media(pointer:coarse){.cur-dot,.cur-ring,.glow{display:none}}
+  .g-ph{cursor:zoom-in}
+  .g-ph::after{content:"点击放大";position:absolute;right:10px;bottom:10px;z-index:2;font-size:12px;letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.42);padding:3px 10px;border-radius:2px;opacity:0;transition:opacity .3s}
+  .g-ph:hover::after{opacity:1}
+  .lb{position:fixed;inset:0;z-index:80;background:rgba(10,10,10,.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+  .lb.open{opacity:1;pointer-events:auto}
+  .lb img{max-width:92vw;max-height:86vh;object-fit:contain;transform:scale(.965);transition:transform .4s cubic-bezier(.19,.7,.22,1);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .lb.open img{transform:scale(1)}
+  .lb-cap{position:absolute;left:0;right:0;bottom:4.5vh;text-align:center;color:#D8D8D2;font-size:14px;letter-spacing:.2em}
+  .lb-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;width:46px;height:46px;border-radius:50%;font-size:19px;line-height:1}
+  .lb-btn:hover{background:rgba(255,255,255,.18)}
+  .lb-prev{left:18px}.lb-next{right:18px}
+  .lb-close{top:18px;right:18px;transform:none}
+  .totop{position:fixed;right:20px;bottom:22px;z-index:55;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 26px rgba(20,18,12,.16);font-size:17px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s,transform .35s}
+  .totop.show{opacity:1;transform:none;pointer-events:auto}
+  main{transition:opacity .19s ease,transform .19s ease}
+  body.leaving main{opacity:0;transform:translateY(8px)}
+  @media(max-width:700px){.g-ph::after{display:none}.lb-btn{width:40px;height:40px}}`;
 
 const FX_JS = `
 (function(){
@@ -302,6 +357,66 @@ const FX_JS = `
         el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
       });
     }
+  }
+  /* --- v2 features --- */
+  var hdr = document.querySelector('header.site');
+  var totop = document.createElement('button');
+  totop.className = 'totop'; totop.type = 'button'; totop.setAttribute('aria-label', '回到顶部'); totop.textContent = '↑';
+  document.body.appendChild(totop);
+  totop.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
+  function onScrollState(){ var y = window.scrollY; if (hdr) hdr.classList.toggle('scrolled', y > 24); totop.classList.toggle('show', y > 620); }
+  window.addEventListener('scroll', onScrollState, { passive: true }); onScrollState();
+
+  var sub = document.querySelector('.cine-sub');
+  if (sub && !rm) {
+    var txt = sub.textContent; sub.textContent = ''; sub.classList.add('split');
+    txt.split('').forEach(function(c, i){ var s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.animationDelay = (0.55 + i * 0.016).toFixed(2) + 's'; sub.appendChild(s); });
+  }
+
+  if (!rm) {
+    document.addEventListener('click', function(ev){
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target.closest ? ev.target.closest('a[href^="/"]') : null;
+      if (!a || a.target) return;
+      ev.preventDefault();
+      document.body.classList.add('leaving');
+      setTimeout(function(){ window.location.href = a.href; }, 190);
+    });
+  }
+
+  var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.g-ph img,.about-ph img'));
+  if (lbImgs.length) {
+    var lb = document.createElement('div'); lb.className = 'lb';
+    lb.innerHTML = '<img alt=""><div class="lb-cap"></div><button type="button" class="lb-btn lb-prev" aria-label="上一张">‹</button><button type="button" class="lb-btn lb-next" aria-label="下一张">›</button><button type="button" class="lb-btn lb-close" aria-label="关闭">✕</button>';
+    document.body.appendChild(lb);
+    var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.lb-cap'), cur = 0;
+    function show(i){ cur = (i + lbImgs.length) % lbImgs.length; lbImg.src = lbImgs[cur].src; lbCap.textContent = lbImgs[cur].alt || ''; }
+    function openLb(i){ show(i); lb.classList.add('open'); }
+    function closeLb(){ lb.classList.remove('open'); }
+    lbImgs.forEach(function(im, i){ var holder = im.closest('.g-ph,.about-ph'); if (holder) holder.addEventListener('click', function(){ openLb(i); }); });
+    lb.querySelector('.lb-prev').addEventListener('click', function(e){ e.stopPropagation(); show(cur - 1); });
+    lb.querySelector('.lb-next').addEventListener('click', function(e){ e.stopPropagation(); show(cur + 1); });
+    lb.querySelector('.lb-close').addEventListener('click', closeLb);
+    lb.addEventListener('click', function(e){ if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', function(e){ if (!lb.classList.contains('open')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  }
+
+  if (fine && !rm) {
+    document.documentElement.classList.add('has-cursor');
+    var dot = document.createElement('div'); dot.className = 'cur-dot';
+    var ring = document.createElement('div'); ring.className = 'cur-ring';
+    var glow = document.createElement('div'); glow.className = 'glow';
+    document.body.appendChild(glow); document.body.appendChild(dot); document.body.appendChild(ring);
+    var mx = -100, my = -100, rx = -100, ry = -100;
+    document.addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px'; glow.style.opacity = '1'; }, { passive: true });
+    (function loop(){ rx += (mx - rx) * .16; ry += (my - ry) * .16;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      glow.style.left = rx + 'px'; glow.style.top = ry + 'px';
+      requestAnimationFrame(loop); })();
+    document.querySelectorAll('a,button,.tilt,input,textarea,.g-ph').forEach(function(el){
+      el.addEventListener('pointerenter', function(){ ring.classList.add('big'); });
+      el.addEventListener('pointerleave', function(){ ring.classList.remove('big'); });
+    });
   }
 })();`;
 
@@ -358,7 +473,7 @@ function pageHome(tk) {
 function pageAbout(tk) {
   const t = THEMES[tk];
   const ps = t.about.map((p, i) => `<p class="rv" style="--d:${(i * 0.06).toFixed(2)}s">${esc(p)}</p>`).join('');
-  const ph = `<div class="plx zoomimg about-ph rv" data-plx="0.6"><img src="${ABOUT_IMG[tk]}" alt="风景" loading="lazy"></div>`;
+  const ph = `<div class="plx zoomimg about-ph rv" data-plx="0.6"><img src="${ABOUT_IMG[tk]}" alt="${esc(({ zhijian: '雾起青山', yehang: '高山之巅', shanwai: '林间光' })[tk])}" loading="lazy"></div>`;
   return layout(tk, '关于我', '/about', `<h2 class="sec rv-mask">关于我</h2>${ps}${ph}<p class="meta">联系：见「联系」页。</p>`);
 }
 function pageLife(tk) {
