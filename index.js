@@ -323,7 +323,24 @@ const FX_CSS = `
   .totop.show{opacity:1;transform:none;pointer-events:auto}
   main{transition:opacity .19s ease,transform .19s ease}
   body.leaving main{opacity:0;transform:translateY(8px)}
-  @media(max-width:700px){.g-ph::after{display:none}.lb-btn{width:40px;height:40px}}`;
+  @media(max-width:700px){.g-ph::after{display:none}.lb-btn{width:40px;height:40px}}
+  /* --- v3: reading polish / journal filter / 404 / footer --- */
+  .skip{position:absolute;left:-9999px;top:0;background:var(--acc);color:#fff;padding:8px 16px;z-index:70}
+  .skip:focus{left:8px;top:8px}
+  .fnav{margin-bottom:10px;font-size:13.5px}
+  .fnav a{color:var(--mut)} .fnav a:hover{color:var(--acc)}
+  .readprog{position:fixed;top:0;left:0;height:2px;background:var(--acc);z-index:65;width:0}
+  [data-theme="zhijian"] article.post p:first-of-type::first-letter,[data-theme="shanwai"] article.post p:first-of-type::first-letter{font-family:"Noto Serif SC",serif;font-size:3.1em;float:left;line-height:.92;padding:4px 10px 0 0;color:var(--acc)}
+  .postnav{display:flex;justify-content:space-between;gap:18px;margin-top:44px;border-top:1px solid var(--line);padding-top:18px;font-size:14.5px}
+  .postnav a{max-width:46%}
+  .postnav .pn-k{display:block;color:var(--mut);font-size:12px;letter-spacing:.18em;margin-bottom:3px}
+  .postnav .r{text-align:right;margin-left:auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--mut);padding:4px 14px;font-size:13.5px;border-radius:99px;cursor:pointer}
+  .chip:hover{color:var(--acc);border-color:var(--acc);filter:none}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .nf-code{font-size:clamp(90px,22vw,170px);font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--acc);letter-spacing:.04em;margin-top:7vh}
+  .work-idx{font-family:"Noto Serif SC",serif;font-size:30px;color:var(--acc);opacity:.5;line-height:1}`;
 
 const FX_JS = `
 (function(){
@@ -418,6 +435,21 @@ const FX_JS = `
       el.addEventListener('pointerleave', function(){ ring.classList.remove('big'); });
     });
   }
+  /* --- v3 features --- */
+  if (document.querySelector('article.post')) {
+    var rp = document.createElement('div'); rp.className = 'readprog'; document.body.appendChild(rp);
+    var updRp = function(){ var h = document.documentElement; var max = h.scrollHeight - h.clientHeight; rp.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0).toFixed(2) + '%'; };
+    window.addEventListener('scroll', updRp, { passive: true }); updRp();
+  }
+  var chipsBox = document.querySelector('.chips');
+  if (chipsBox) {
+    chipsBox.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+      chipsBox.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === b); });
+      var f = b.getAttribute('data-f');
+      document.querySelectorAll('.art-row[data-cat]').forEach(function(r){ r.style.display = (f === '全部' || r.getAttribute('data-cat') === f) ? '' : 'none'; });
+    });
+  }
 })();`;
 
 function layout(tk, title, active, body, fx) {
@@ -427,11 +459,15 @@ function layout(tk, title, active, body, fx) {
   const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="在场 PRESENCE"><meta property="og:title" content="${esc(title)} · 在场 PRESENCE"><meta property="og:description" content="${esc(t.slogan)} 卢华庆 vinci 的个人网站。"><meta property="og:image" content="${HERO_IMG[tk]}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23A6493B'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FAF8F3' font-family='serif'%3E在%3C/text%3E%3C/svg%3E">
+${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
 <style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
+<a class="skip" href="#main">跳到正文</a>
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
 <nav class="main">${nav}</nav><span class="themes">${tswitch}</span></div></header>
-<main class="wrap">${body}</main>
-<footer><div class="wrap">在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
+<main class="wrap" id="main">${body}</main>
+<footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
 <script>${FX_JS}</script>
 </body></html>`;
 }
@@ -449,10 +485,10 @@ function heroHTML(tk) {
 }
 function articleRows(tk, list) {
   const t = THEMES[tk];
-  return list.map((a, i) => `<div class="art-row rv" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
+  return list.map((a, i) => `<div class="art-row rv" data-cat="${esc(a.cat)}" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
 }
 function workCards(t, rv) {
-  return `<div class="grid">${t.works.map((w, i) => `<div class="card tilt${rv ? ' rv' : ''}"${rv ? ` style="--d:${(i * 0.09).toFixed(2)}s"` : ''}><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
+  return `<div class="grid">${t.works.map((w, i) => `<div class="card tilt${rv ? ' rv' : ''}"${rv ? ` style="--d:${(i * 0.09).toFixed(2)}s"` : ''}><div class="work-idx">${String(i + 1).padStart(2, '0')}</div><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
 }
 function lifeTL(t) {
   return `<div class="tl">${t.life.map(l => `<div><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p style="margin:4px 0">${esc(l.text)}</p></div>`).join('')}</div>`;
@@ -482,10 +518,17 @@ function pageLife(tk) {
 }
 function pageJournal(tk) {
   const t = THEMES[tk];
-  return layout(tk, '文章', '/journal', `<h2 class="sec">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${articleRows(tk, t.articles)}`);
+  const cats = ['全部'].concat(Array.from(new Set(t.articles.map(a => a.cat))));
+  const chips = `<div class="chips">${cats.map((c, i) => `<button type="button" class="chip${i === 0 ? ' on' : ''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  return layout(tk, '文章', '/journal', `<h2 class="sec rv-mask">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${chips}${articleRows(tk, t.articles)}`);
 }
 function pageArticle(tk, a, views) {
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article><p class="more" style="margin-top:36px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
+  const list = THEMES[tk].articles;
+  const idx = list.findIndex(x => x.id === a.id);
+  const newer = idx > 0 ? list[idx - 1] : null;
+  const older = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  const pn = (newer || older) ? `<nav class="postnav">${newer ? `<a href="/article/${newer.id}"><span class="pn-k">← 较新一篇</span>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a class="r" href="/article/${older.id}"><span class="pn-k">较旧一篇 →</span>${esc(older.title)}</a>` : ''}</nav>` : '';
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
 function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
@@ -511,7 +554,7 @@ function pageSearch(tk, q) {
   if (cols.length) out += `<h3>收藏</h3><div class="grid">${cols.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><strong>${esc(c.name)}</strong><p>${esc(c.note)}</p></div>`).join('')}</div>`;
   return layout(tk, '搜索', '', out);
 }
-function page404(tk) { return layout(tk, '404', '', `<h2 class="sec">404</h2><p>这一页不在场。<a class="acc" href="/">回首页 →</a></p>`); }
+function page404(tk) { return layout(tk, '404', '', `<div class="nf-code">404</div><h2 class="sec" style="margin-top:10px">这一页不在场。</h2><p class="meta">它可能从未存在，也可能已经离开。</p><p class="more"><a class="acc" href="/">回首页 →</a></p>`, 'calm'); }
 
 /* ---------------- server ---------------- */
 function parseCookies(req) {
