@@ -176,64 +176,184 @@ const CSS_BASE = `
   form.search{display:flex;gap:8px;margin:22px 0} form.search input{margin:0}
   @media(max-width:640px){.hero h1{font-size:32px}.vert{display:none}}`;
 
-function layout(tk, title, active, body) {
+/* ---------------- premium visual effects layer ----------------
+   Cinematic hero / 3D tilt cards / scroll storytelling.
+   Vanilla CSS+JS only (no libraries): fast, zero-dependency, reduced-motion safe. */
+const IMG = id => `https://images.unsplash.com/${id}?q=75&w=1600&auto=format&fit=crop`;
+const HERO_IMG = { zhijian: IMG('photo-1470071459604-3b5ec3a7fe05'), yehang: IMG('photo-1519681393784-d120267933ba'), shanwai: IMG('photo-1441974231531-c6227db76b6e') };
+const GAL_IMG = {
+  zhijian: [IMG('photo-1469474968028-56623f02e42e'), IMG('photo-1447752875215-b2761acb3c5d')],
+  yehang: [IMG('photo-1493246507139-91e8fad9978e'), IMG('photo-1506905925346-21bda4d32df4')],
+  shanwai: [IMG('photo-1502082553048-f009c37129b9'), IMG('photo-1433086966358-54859d0ed716')]
+};
+const ABOUT_IMG = { zhijian: IMG('photo-1472214103451-9374bd1c798e'), yehang: IMG('photo-1506905925346-21bda4d32df4'), shanwai: IMG('photo-1441974231531-c6227db76b6e') };
+
+const FX_CSS = `
+  html{scroll-behavior:smooth} body{overflow-x:hidden}
+  main{animation:pageIn .55s ease both}
+  @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  header.site{animation:fadeDown .8s .05s ease both}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+  /* --- cinematic hero --- */
+  .cine{position:relative;min-height:92vh;width:100vw;margin-left:calc(50% - 50vw);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+  .cine-bgwrap{position:absolute;inset:-12% 0;z-index:-3;will-change:transform}
+  .cine-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:kb 26s ease-in-out infinite alternate}
+  @keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.17) translate(-1.5%,1.5%)}}
+  .cine-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(250,248,243,.24) 0%,rgba(250,248,243,.05) 40%,rgba(250,248,243,.88) 100%)}
+  [data-theme="yehang"] .cine-shade{background:linear-gradient(180deg,rgba(10,10,10,.42) 0%,rgba(10,10,10,.12) 40%,rgba(19,19,19,.94) 100%)}
+  [data-theme="shanwai"] .cine-shade{background:linear-gradient(180deg,rgba(236,238,232,.26) 0%,rgba(236,238,232,.06) 40%,rgba(236,238,232,.9) 100%)}
+  .cine-vig{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.22) 100%)}
+  .cine-grain{position:absolute;inset:-60px;z-index:0;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");animation:gr 1.1s steps(4) infinite}
+  @keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-18px,10px)}50%{transform:translate(12px,-14px)}75%{transform:translate(-8px,-6px)}100%{transform:translate(0,0)}}
+  .cine-in{position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;padding:0 20px 9vh}
+  .cine-kick{font-size:13px;letter-spacing:.42em;color:var(--acc);animation:fadeUp .9s .25s ease both}
+  .cine-mega{font-size:clamp(72px,17vw,168px);font-weight:800;line-height:.92;letter-spacing:.01em;margin:10px 0 4px;animation:fadeUp 1s .35s ease both}
+  .cine-mega span{color:var(--acc)}
+  .cine-title{font-size:clamp(40px,7.6vw,74px);line-height:1.18;margin:14px 0 0;font-weight:600}
+  .cine-title .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+  .cine-title .ln>span{display:block;transform:translateY(112%);animation:rise 1s cubic-bezier(.19,.7,.22,1) forwards}
+  .cine-title .ln:nth-child(2)>span{animation-delay:.14s}
+  .cine-title .ln:nth-child(3)>span{animation-delay:.28s}
+  @keyframes rise{to{transform:translateY(0)}}
+  .cine-sub{max-width:600px;margin-top:20px;font-size:17px;animation:fadeUp 1s .65s ease both}
+  .cine-meta{margin-top:26px;font-size:13px;letter-spacing:.24em;color:var(--mut);display:flex;gap:26px;flex-wrap:wrap;animation:fadeUp 1s .85s ease both}
+  .cine-scroll{animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .cine-vert{position:absolute;right:4vw;top:12vh;z-index:1;writing-mode:vertical-rl;font-family:"Noto Serif SC",serif;font-size:30px;letter-spacing:.5em;opacity:.75;animation:fadeUp 1.2s .5s ease both}
+  /* --- scroll storytelling --- */
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .85s ease,transform .85s cubic-bezier(.19,.7,.22,1);transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;transform:none}
+  .rv-mask{clip-path:inset(-5% 0 105% 0);transform:translateY(14px);transition:clip-path .9s cubic-bezier(.19,.7,.22,1),transform .9s cubic-bezier(.19,.7,.22,1);transition-delay:var(--d,0s)}
+  .rv-mask.in{clip-path:inset(-5% 0 -8% 0);transform:none}
+  .plx{overflow:hidden;position:relative;background:var(--line)}
+  .plx img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.16) translateY(var(--py,0px));will-change:transform}
+  .zoomimg img{transform:scale(1.22);transition:transform 1.6s cubic-bezier(.19,.7,.22,1)}
+  .zoomimg.in img{transform:scale(1.03)}
+  /* --- life gallery --- */
+  .g-row{display:grid;grid-template-columns:1.08fr 1fr;gap:30px;align-items:center;margin:38px 0}
+  .g-row .plx{aspect-ratio:4/3;border-radius:3px}
+  .g-row.flip .g-ph{order:2}
+  .g-tx .meta{letter-spacing:.14em}
+  .g-tx p{font-size:17px;margin:8px 0 0}
+  /* --- 3D cards --- */
+  .grid{perspective:1000px}
+  .tilt{position:relative;transform-style:preserve-3d;transition:transform .35s ease,box-shadow .35s ease;will-change:transform}
+  .tilt::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 42%)}
+  .tilt:hover{box-shadow:0 22px 44px rgba(20,18,12,.20)}
+  .tilt:hover::after{opacity:1}
+  [data-theme="yehang"] .tilt:hover{box-shadow:0 22px 44px rgba(0,0,0,.55)}
+  .tilt>*{transform:translateZ(24px)}
+  .mag{display:inline-block;transition:transform .25s ease}
+  .about-ph{margin:30px 0;aspect-ratio:16/8;border-radius:3px}
+  @media(max-width:640px){.cine{min-height:86vh}.g-row{grid-template-columns:1fr}.g-row.flip .g-ph{order:0}.cine-vert{display:none}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}.rv,.rv-mask{opacity:1;transform:none;clip-path:none}.cine-title .ln>span{transform:none}.plx img,.zoomimg img{transform:none}}`;
+
+const FX_JS = `
+(function(){
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+  document.querySelectorAll('.rv,.rv-mask,.zoomimg').forEach(function(el){ io.observe(el); });
+  if (!rm) {
+    var px = Array.prototype.slice.call(document.querySelectorAll('[data-plx]'));
+    var bgw = document.querySelector('.cine-bgwrap');
+    var tick = false;
+    function upd(){ tick = false; var vh = window.innerHeight;
+      px.forEach(function(el){ var r = el.getBoundingClientRect(); if (r.bottom < -80 || r.top > vh + 80) return;
+        var c = (r.top + r.height/2 - vh/2) / vh; el.style.setProperty('--py', (c * -34 * parseFloat(el.getAttribute('data-plx') || '1')).toFixed(1) + 'px'); });
+      if (bgw && window.scrollY < vh * 1.25) bgw.style.transform = 'translateY(' + (window.scrollY * .26).toFixed(1) + 'px)';
+    }
+    window.addEventListener('scroll', function(){ if(!tick){ tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+    if (fine) {
+      document.querySelectorAll('.tilt').forEach(function(card){
+        card.addEventListener('pointermove', function(ev){ var r = card.getBoundingClientRect();
+          var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+          card.style.transform = 'rotateY(' + ((x - .5) * 7).toFixed(2) + 'deg) rotateX(' + ((.5 - y) * 7).toFixed(2) + 'deg)';
+          card.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); card.style.setProperty('--my', (y * 100).toFixed(1) + '%'); });
+        card.addEventListener('pointerleave', function(){ card.style.transform = ''; });
+      });
+      document.querySelectorAll('.mag').forEach(function(el){
+        el.addEventListener('pointermove', function(ev){ var r = el.getBoundingClientRect();
+          el.style.transform = 'translate(' + ((ev.clientX - r.left - r.width/2) * .14).toFixed(1) + 'px,' + ((ev.clientY - r.top - r.height/2) * .22).toFixed(1) + 'px)'; });
+        el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
+      });
+    }
+  }
+})();`;
+
+function layout(tk, title, active, body, fx) {
   const t = THEMES[tk];
   const nav = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
-    .map(([h, n]) => `<a href="${h}" class="${active === h ? 'on' : ''}">${n}</a>`).join('');
-  const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
+    .map(([h, n]) => `<a href="${h}" class="mag ${active === h ? 'on' : ''}">${n}</a>`).join('');
+  const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
-<style>${CSS_BASE}${CSS[tk]}</style></head><body>
+<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
 <nav class="main">${nav}</nav><span class="themes">${tswitch}</span></div></header>
 <main class="wrap">${body}</main>
 <footer><div class="wrap">在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
+<script>${FX_JS}</script>
 </body></html>`;
 }
 
 function heroHTML(tk) {
   const t = THEMES[tk];
-  if (tk === 'yehang') return `<section class="hero"><div class="mega">VIN<span>CI</span></div><div class="slogan">${esc(t.slogan)}</div><p class="intro">${esc(t.intro)}</p></section>`;
-  if (tk === 'shanwai') return `<section class="hero"><div class="vert">山有信</div><div><h1 class="serif">在场</h1><div class="slogan">${esc(t.slogan)}</div><p class="intro">${esc(t.intro)}</p></div></section>`;
-  return `<section class="hero"><h1>在场，即是生活。</h1><p class="intro">${esc(t.intro)}</p></section>`;
+  const lines = tk === 'yehang' ? ['夜里航行的人，', '自己点灯。'] : tk === 'shanwai' ? ['山外有山，', '日子慢慢过。'] : ['在场，', '即是生活。'];
+  const title = lines.map(s => `<span class="ln"><span>${s}</span></span>`).join('');
+  const mega = tk === 'yehang' ? `<div class="cine-mega">VIN<span>CI</span></div>` : '';
+  const vert = tk === 'shanwai' ? `<div class="cine-vert">山有信</div>` : '';
+  return `<section class="cine"><div class="cine-bgwrap"><div class="cine-bg" style="background-image:url('${HERO_IMG[tk]}')"></div></div><div class="cine-shade"></div><div class="cine-vig"></div><div class="cine-grain"></div>${vert}
+  <div class="cine-in"><div class="cine-kick">PRESENCE · ${esc(t.label)}</div>${mega}<h1 class="cine-title">${title}</h1>
+  <p class="cine-sub">${esc(t.intro)}</p>
+  <div class="cine-meta"><span>卢华庆 VINCI</span><span>杭州 · 汕头</span><span class="cine-scroll">向下滚动 ↓</span></div></div></section>`;
 }
 function articleRows(tk, list) {
   const t = THEMES[tk];
-  return list.map(a => `<div class="art-row"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
+  return list.map((a, i) => `<div class="art-row rv" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div><div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
 }
-function workCards(t) {
-  return `<div class="grid">${t.works.map(w => `<div class="card"><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
+function workCards(t, rv) {
+  return `<div class="grid">${t.works.map((w, i) => `<div class="card tilt${rv ? ' rv' : ''}"${rv ? ` style="--d:${(i * 0.09).toFixed(2)}s"` : ''}><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
 }
 function lifeTL(t) {
   return `<div class="tl">${t.life.map(l => `<div><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p style="margin:4px 0">${esc(l.text)}</p></div>`).join('')}</div>`;
+}
+function lifeGallery(tk) {
+  const t = THEMES[tk];
+  const imgs = GAL_IMG[tk];
+  return t.life.map((l, i) => `<div class="g-row rv${i % 2 ? ' flip' : ''}"><div class="g-ph plx zoomimg" data-plx="0.7"><img src="${imgs[i % imgs.length]}" alt="${esc(l.place)}" loading="lazy"></div><div class="g-tx"><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p>${esc(l.text)}</p></div></div>`).join('');
 }
 
 function pageHome(tk) {
   const t = THEMES[tk];
   return layout(tk, '首页', '/', `${heroHTML(tk)}
-    <h2 class="sec">最新文章</h2>${articleRows(tk, t.articles)}<p class="more"><a href="/journal">全部文章 →</a></p>
-    <h2 class="sec">精选作品</h2>${workCards(t)}
-    <h2 class="sec">生活记录</h2>${lifeTL(t)}<p class="more"><a href="/life">全部记录 →</a></p>`);
+    <h2 class="sec rv-mask">最新文章</h2>${articleRows(tk, t.articles)}<p class="more rv"><a href="/journal">全部文章 →</a></p>
+    <h2 class="sec rv-mask">精选作品</h2>${workCards(t, true)}
+    <h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}<p class="more rv"><a href="/life">全部记录 →</a></p>`, 'full');
 }
 function pageAbout(tk) {
   const t = THEMES[tk];
-  return layout(tk, '关于我', '/about', `<h2 class="sec">关于我</h2>${t.about.map(p => `<p>${esc(p)}</p>`).join('')}<p class="meta">联系：见「联系」页。</p>`);
+  const ps = t.about.map((p, i) => `<p class="rv" style="--d:${(i * 0.06).toFixed(2)}s">${esc(p)}</p>`).join('');
+  const ph = `<div class="plx zoomimg about-ph rv" data-plx="0.6"><img src="${ABOUT_IMG[tk]}" alt="风景" loading="lazy"></div>`;
+  return layout(tk, '关于我', '/about', `<h2 class="sec rv-mask">关于我</h2>${ps}${ph}<p class="meta">联系：见「联系」页。</p>`);
 }
 function pageLife(tk) {
   const t = THEMES[tk];
-  return layout(tk, '生活记录', '/life', `<h2 class="sec">生活记录</h2>${lifeTL(t)}`);
+  return layout(tk, '生活记录', '/life', `<h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}`);
 }
 function pageJournal(tk) {
   const t = THEMES[tk];
   return layout(tk, '文章', '/journal', `<h2 class="sec">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${articleRows(tk, t.articles)}`);
 }
 function pageArticle(tk, a, views) {
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article><p class="more" style="margin-top:36px"><a href="/journal">← 回文章列表</a></p>`);
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</article><p class="more" style="margin-top:36px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
-function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec">作品展示</h2>${workCards(t)}`); }
+function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
   const t = THEMES[tk];
-  return layout(tk, '兴趣收藏', '/collections', `<h2 class="sec">兴趣收藏</h2><div class="grid">${t.collections.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div>`).join('')}</div>`);
+  return layout(tk, '兴趣收藏', '/collections', `<h2 class="sec rv-mask">兴趣收藏</h2><div class="grid">${t.collections.map((c, i) => `<div class="card tilt rv" style="--d:${(i * 0.09).toFixed(2)}s"><div class="meta">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div>`).join('')}</div>`);
 }
 function pageContact(tk, ok) {
   return layout(tk, '联系我', '/contact', `<h2 class="sec">联系我</h2>
