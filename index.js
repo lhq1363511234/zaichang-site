@@ -387,7 +387,13 @@ const FX_CSS = `
   .share-pop a:hover,.share-pop button:hover{background:var(--line)}
   html[data-mode="dark"] body[data-theme="zhijian"]{--bg:#17140F;--ink:#ECE6D9;--mut:#A39A87;--acc:#C86A58;--line:#38322A;--card:#211D16}
   html[data-mode="dark"] body[data-theme="shanwai"]{--bg:#141713;--ink:#E4E9DC;--mut:#99A48C;--acc:#93AC7F;--line:#2E352B;--card:#1D221B}
-  html[data-mode="light"] body[data-theme="yehang"]{--bg:#F4F1EA;--ink:#211D16;--mut:#6E675C;--acc:#9A742A;--line:#E2DAC9;--card:#FBF8F1}`;
+  html[data-mode="light"] body[data-theme="yehang"]{--bg:#F4F1EA;--ink:#211D16;--mut:#6E675C;--acc:#9A742A;--line:#E2DAC9;--card:#FBF8F1}
+  /* --- v7: related + reading history --- */
+  .hist{border:1px dashed var(--line);border-radius:6px;padding:12px 16px;margin:18px 0 6px}
+  .hist-t{font-size:12px;letter-spacing:.24em;color:var(--acc);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .hist-clear{background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer;letter-spacing:.1em;font-family:inherit}
+  .hist a{display:inline-block;margin:2px 16px 2px 0;font-size:14.5px}
+  .hist a:hover{color:var(--acc)}`;
 
 const FX_JS = `
 (function(){
@@ -482,6 +488,26 @@ const FX_JS = `
     });
   }
 
+  try {
+    var hist = JSON.parse(localStorage.getItem('zc-read') || '[]');
+    var postH1 = document.querySelector('.post h1');
+    if (likeBtn && postH1) {
+      var ent = { id: lid, t: postH1.textContent, th: document.body.dataset.theme };
+      hist = hist.filter(function(e){ return !(e.id === ent.id && e.th === ent.th); });
+      hist.unshift(ent); hist = hist.slice(0, 8);
+      localStorage.setItem('zc-read', JSON.stringify(hist));
+    }
+    var firstRow = document.querySelector('.art-row');
+    if (firstRow && !likeBtn) {
+      var mine = hist.filter(function(e){ return e.th === document.body.dataset.theme; }).slice(0, 5);
+      if (mine.length) {
+        var hbox = document.createElement('div'); hbox.className = 'hist';
+        hbox.innerHTML = '<div class="hist-t"><span>最 近 读 过</span><button type="button" class="hist-clear">清除</button></div>' + mine.map(function(e){ return '<a href="/article/' + e.id + '">' + e.t + '</a>'; }).join('');
+        firstRow.parentNode.insertBefore(hbox, firstRow);
+        hbox.querySelector('.hist-clear').addEventListener('click', function(){ try { localStorage.removeItem('zc-read'); } catch(e){} hbox.remove(); });
+      }
+    }
+  } catch(e) {}
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
   if (tocLinks.length && 'IntersectionObserver' in window) {
     var spy = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { tocLinks.forEach(function(l){ l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id); }); } }); }, { rootMargin: '-25% 0px -65% 0px' });
@@ -625,7 +651,11 @@ function pageArticle(tk, a, views, likes) {
     return fig(p);
   }).join('');
   const toc = heads.length >= 2 ? `<nav class="toc"><div class="toc-t">本 文 目 录</div>${heads.map((h, i) => `<a href="#sec-${i + 1}"><span>${i + 1}</span>${esc(h)}</a>`).join('')}</nav>` : '';
-  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${toc}${bodyHtml}<div class="post-actions"><button type="button" class="like-btn" data-like="${a.id}" aria-label="给这篇文章点赞">♥ <span class="like-n">${likes || 0}</span></button><span class="share-wrap"><button type="button" class="share-btn">分享</button><span class="share-pop" hidden><a class="sh-weibo" target="_blank" rel="noopener">微博</a><a class="sh-x" target="_blank" rel="noopener">X</a><button type="button" class="sh-copy">复制链接</button></span></span></div></article>${pn}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
+  const scored = list.filter(x => x.id !== a.id).map(x => ({ x, s: (x.cat === a.cat ? 2 : 0) + x.tags.filter(tg => a.tags.indexOf(tg) > -1).length })).sort((p, q) => q.s - p.s);
+  let rel3 = scored.filter(o => o.s > 0).slice(0, 3).map(o => o.x);
+  if (rel3.length < 3) rel3 = rel3.concat(scored.filter(o => o.s <= 0).slice(0, 3 - rel3.length).map(o => o.x));
+  const rel = rel3.length ? `<h2 class="sec">相关推荐</h2>${articleRows(tk, rel3)}` : '';
+  return layout(tk, a.title, '/journal', `<article class="post"><div class="meta" style="margin-top:36px">${esc(a.date)} · ${esc(a.cat)} · 阅读 ${views} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h1>${esc(a.title)}</h1>${cover}${toc}${bodyHtml}<div class="post-actions"><button type="button" class="like-btn" data-like="${a.id}" aria-label="给这篇文章点赞">♥ <span class="like-n">${likes || 0}</span></button><span class="share-wrap"><button type="button" class="share-btn">分享</button><span class="share-pop" hidden><a class="sh-weibo" target="_blank" rel="noopener">微博</a><a class="sh-x" target="_blank" rel="noopener">X</a><button type="button" class="sh-copy">复制链接</button></span></span></div></article>${pn}${rel}<p class="more" style="margin-top:30px"><a href="/journal">← 回文章列表</a></p>`, 'calm');
 }
 function pageWorks(tk) { const t = THEMES[tk]; return layout(tk, '作品', '/works', `<h2 class="sec rv-mask">作品展示</h2>${workCards(t, true)}`); }
 function pageCollections(tk) {
@@ -642,13 +672,15 @@ function pageSearch(tk, q) {
   const t = THEMES[tk]; const s = (q || '').trim(); const hit = x => x && x.indexOf(s) >= 0;
   let out = `<h2 class="sec">搜索「${esc(s)}」</h2>`;
   if (!s) return layout(tk, '搜索', '', out + '<p class="meta">输入关键词再搜。</p>');
-  const arts = t.articles.filter(a => hit(a.title) || a.body.some(hit) || a.tags.some(hit));
+  const arts = t.articles.filter(a => hit(a.title) || a.body.some(p => typeof p === 'string' ? hit(p) : hit(p.cap) || hit(p.h) || hit(p.q)) || a.tags.some(hit));
   const lifes = t.life.filter(l => hit(l.text) || hit(l.place));
   const cols = t.collections.filter(c => hit(c.name) || hit(c.note));
-  out += `<p class="meta">在本主题（${t.label}）内命中：文章 ${arts.length} · 生活 ${lifes.length} · 收藏 ${cols.length}。三个主题内容各自独立，如需全站请逐个主题搜索。</p>`;
+  const works = t.works.filter(w => hit(w.name) || hit(w.desc) || hit(w.meta));
+  out += `<p class="meta">在本主题（${t.label}）内命中：文章 ${arts.length} · 生活 ${lifes.length} · 收藏 ${cols.length} · 作品 ${works.length}。三个主题内容各自独立，如需全站请逐个主题搜索。</p>`;
   if (arts.length) out += `<h3>文章</h3>${articleRows(tk, arts)}`;
   if (lifes.length) out += `<h3>生活记录</h3>${lifeTL({ life: lifes })}`;
   if (cols.length) out += `<h3>收藏</h3><div class="grid">${cols.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><strong>${esc(c.name)}</strong><p>${esc(c.note)}</p></div>`).join('')}</div>`;
+  if (works.length) out += `<h3>作品</h3><div class="grid">${works.map(w => `<div class="card"><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
   return layout(tk, '搜索', '', out);
 }
 function page404(tk) { return layout(tk, '404', '', `<div class="nf-code">404</div><h2 class="sec" style="margin-top:10px">这一页不在场。</h2><p class="meta">它可能从未存在，也可能已经离开。</p><p class="more"><a class="acc" href="/">回首页 →</a></p>`, 'calm'); }
