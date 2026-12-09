@@ -4,6 +4,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 const DIR = __dirname;
@@ -11,9 +12,22 @@ const DATA_DIR = process.env.DATA_DIR || DIR;
 const MSG_FILE = path.join(DATA_DIR, 'messages.json');
 const COUNT_FILE = path.join(DATA_DIR, 'counts.json');
 const LIKE_FILE = path.join(DATA_DIR, 'likes.json');
+const CONTENT_FILE = path.join(DATA_DIR, 'content.json');
 
 function readJSON(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return dflt; } }
 function writeJSON(f, v) { try { fs.writeFileSync(f, JSON.stringify(v, null, 1)); } catch (e) {} }
+function loadStore() { const s = readJSON(CONTENT_FILE, {}); s.overrides = s.overrides || {}; s.added = s.added || {}; s.deleted = s.deleted || []; return s; }
+function saveStore(s) { writeJSON(CONTENT_FILE, s); }
+function effArticles(tk) {
+  const st = loadStore();
+  const del = new Set(st.deleted);
+  const base = THEMES[tk].articles.filter(a => !del.has(tk + ':' + a.id)).map(a => st.overrides[tk + ':' + a.id] || a);
+  return base.concat(st.added[tk] || []);
+}
+function pubArticles(tk) { return effArticles(tk).filter(a => a.status !== 'draft'); }
+function imgUrl(x) { return x && x.indexOf('http') === 0 ? x : IMG(x); }
+function sha256(s) { return crypto.createHash('sha256').update(String(s)).digest('hex'); }
+function readForm(req, cb) { let body = ''; req.on('data', c => { body += c; if (body.length > 200000) req.destroy(); }); req.on('end', () => cb(new URLSearchParams(body))); }
 
 /* ---------------- content: one independent set per theme ---------------- */
 const THEMES = {
@@ -267,8 +281,9 @@ const FX_CSS = `
     .site-in{gap:10px;padding:12px 0}
     .brand{font-size:19px}
     nav.main{order:3;flex-basis:100%;margin-left:0;gap:8px 16px;font-size:14.5px;padding-top:2px}
-    .themes{order:2;margin-left:auto}
-    .themes a{padding:2px 9px}
+    .themes{order:2;flex-basis:100%;margin-left:0;display:flex;justify-content:flex-end;gap:6px}
+    .themes a{padding:2px 8px;font-size:14px}
+    .mode-btn{order:1;margin-left:auto;width:32px;height:32px}
     .cine{min-height:86vh}
     .cine-in{padding:0 16px 11vh}
     .cine-kick{font-size:11px;letter-spacing:.34em}
@@ -579,7 +594,7 @@ ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
 <nav class="main">${nav}</nav><span class="themes">${tswitch}</span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button></div></header>
 <main class="wrap" id="main">${body}</main>
-<footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。</span></div></footer>
+<footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。 · <a href="/admin">管理后台</a></span></div></footer>
 <script>${FX_JS}</script>
 </body></html>`;
 }
@@ -597,7 +612,7 @@ function heroHTML(tk) {
 }
 function articleRows(tk, list) {
   const t = THEMES[tk];
-  return list.map((a, i) => `<div class="art-row rv" data-cat="${esc(a.cat)}" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div>${a.img ? `<img class="art-thumb" src="${IMG(a.img)}" alt="" loading="lazy">` : ''}<div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
+  return list.map((a, i) => `<div class="art-row rv" data-cat="${esc(a.cat)}" style="--d:${(i * 0.07).toFixed(2)}s"><div class="art-date">${esc(a.date)}</div>${a.img ? `<img class="art-thumb" src="${imgUrl(a.img)}" alt="" loading="lazy">` : ''}<div><a href="/article/${a.id}"><strong>${esc(a.title)}</strong></a><div class="meta">${esc(a.cat)} · ${a.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('');
 }
 function workCards(t, rv) {
   return `<div class="grid">${t.works.map((w, i) => `<div class="card tilt${rv ? ' rv' : ''}"${rv ? ` style="--d:${(i * 0.09).toFixed(2)}s"` : ''}><div class="work-idx">${String(i + 1).padStart(2, '0')}</div><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
@@ -614,7 +629,7 @@ function lifeGallery(tk) {
 function pageHome(tk) {
   const t = THEMES[tk];
   return layout(tk, '首页', '/', `${heroHTML(tk)}
-    <h2 class="sec rv-mask">最新文章</h2>${articleRows(tk, t.articles)}<p class="more rv"><a href="/journal">全部文章 →</a></p>
+    <h2 class="sec rv-mask">最新文章</h2>${articleRows(tk, pubArticles(tk))}<p class="more rv"><a href="/journal">全部文章 →</a></p>
     <h2 class="sec rv-mask">精选作品</h2>${workCards(t, true)}
     <h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}<p class="more rv"><a href="/life">全部记录 →</a></p>`, 'full');
 }
@@ -630,17 +645,17 @@ function pageLife(tk) {
 }
 function pageJournal(tk) {
   const t = THEMES[tk];
-  const cats = ['全部'].concat(Array.from(new Set(t.articles.map(a => a.cat))));
+  const cats = ['全部'].concat(Array.from(new Set(pubArticles(tk).map(a => a.cat))));
   const chips = `<div class="chips">${cats.map((c, i) => `<button type="button" class="chip${i === 0 ? ' on' : ''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
-  return layout(tk, '文章', '/journal', `<h2 class="sec rv-mask">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${chips}${articleRows(tk, t.articles)}`);
+  return layout(tk, '文章', '/journal', `<h2 class="sec rv-mask">文章与随笔</h2><form class="search" action="/search" method="get"><input name="q" placeholder="搜索本主题的文章、记录、收藏…"><button type="submit">搜索</button></form>${chips}${articleRows(tk, pubArticles(tk))}`);
 }
 function pageArticle(tk, a, views, likes) {
-  const list = THEMES[tk].articles;
+  const list = pubArticles(tk);
   const idx = list.findIndex(x => x.id === a.id);
   const newer = idx > 0 ? list[idx - 1] : null;
   const older = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   const pn = (newer || older) ? `<nav class="postnav">${newer ? `<a href="/article/${newer.id}"><span class="pn-k">← 较新一篇</span>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a class="r" href="/article/${older.id}"><span class="pn-k">较旧一篇 →</span>${esc(older.title)}</a>` : ''}</nav>` : '';
-  const fig = f => `<figure class="post-img zoomimg"><img src="${IMG(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
+  const fig = f => `<figure class="post-img zoomimg"><img src="${imgUrl(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
   const cover = a.img ? fig({ img: a.img, cap: a.cap }) : '';
   const heads = [];
   const bodyHtml = a.body.map(p => {
@@ -672,7 +687,7 @@ function pageSearch(tk, q) {
   const t = THEMES[tk]; const s = (q || '').trim(); const hit = x => x && x.indexOf(s) >= 0;
   let out = `<h2 class="sec">搜索「${esc(s)}」</h2>`;
   if (!s) return layout(tk, '搜索', '', out + '<p class="meta">输入关键词再搜。</p>');
-  const arts = t.articles.filter(a => hit(a.title) || a.body.some(p => typeof p === 'string' ? hit(p) : hit(p.cap) || hit(p.h) || hit(p.q)) || a.tags.some(hit));
+  const arts = pubArticles(tk).filter(a => hit(a.title) || a.body.some(p => typeof p === 'string' ? hit(p) : hit(p.cap) || hit(p.h) || hit(p.q)) || a.tags.some(hit));
   const lifes = t.life.filter(l => hit(l.text) || hit(l.place));
   const cols = t.collections.filter(c => hit(c.name) || hit(c.note));
   const works = t.works.filter(w => hit(w.name) || hit(w.desc) || hit(w.meta));
@@ -684,6 +699,112 @@ function pageSearch(tk, q) {
   return layout(tk, '搜索', '', out);
 }
 function page404(tk) { return layout(tk, '404', '', `<div class="nf-code">404</div><h2 class="sec" style="margin-top:10px">这一页不在场。</h2><p class="meta">它可能从未存在，也可能已经离开。</p><p class="more"><a class="acc" href="/">回首页 →</a></p>`, 'calm'); }
+
+/* ---------------- admin ---------------- */
+const ADMIN_DEFAULT_PW = 'zc-923c002b';
+function storeSecret(st) { if (!st.secret) { st.secret = crypto.randomBytes(24).toString('hex'); saveStore(st); } return st.secret; }
+function adminAuthed(req) {
+  const c = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.indexOf('zc_admin=') === 0);
+  if (!c) return false;
+  const v = c.slice('zc_admin='.length); const dot = v.lastIndexOf('.');
+  if (dot < 0) return false;
+  const exp = v.slice(0, dot), sig = v.slice(dot + 1);
+  if (!exp || +exp < Date.now()) return false;
+  const st = loadStore();
+  return sig === crypto.createHmac('sha256', storeSecret(st)).update(exp).digest('hex');
+}
+function adminSessionCookie() {
+  const st = loadStore();
+  const exp = String(Date.now() + 7 * 24 * 3600 * 1000);
+  const sig = crypto.createHmac('sha256', storeSecret(st)).update(exp).digest('hex');
+  return 'zc_admin=' + exp + '.' + sig + '; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax';
+}
+const ADMIN_CSS = 'body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#F4F2ED;color:#23201B;margin:0}.aw{max-width:940px;margin:0 auto;padding:18px 16px 70px}.abar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:2px solid #23201B;padding-bottom:12px;margin-bottom:22px}.abar b{font-size:19px;letter-spacing:.06em}.abar a{color:#6E675C;text-decoration:none;font-size:14px}.abar a:hover{color:#A6493B}.abar .sp{margin-left:auto}table{width:100%;border-collapse:collapse;background:#FFFDF8;border:1px solid #E3DCD0}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #EDE8DC;font-size:14px;vertical-align:top}th{background:#FAF8F3;color:#6E675C;font-weight:600}.btn{display:inline-block;background:#23201B;color:#FAF8F3;border:none;padding:8px 16px;border-radius:5px;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}.btn.acc{background:#A6493B}.btn.ghost{background:none;color:#6E675C;border:1px solid #D8D2C4}.fld{margin-bottom:14px}.fld label{display:block;font-size:13px;color:#6E675C;margin-bottom:5px}.fld input,.fld select,.fld textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #D8D2C4;border-radius:5px;font-size:14.5px;background:#FFFDF8;font-family:inherit}.fld textarea{min-height:300px;line-height:1.7;font-size:14px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row2{grid-template-columns:1fr}}.err{background:#F9E8E4;border:1px solid #D8A79C;color:#8C3A2D;padding:10px 14px;border-radius:5px;margin-bottom:16px;font-size:14px}.ok{background:#EAF0E4;border:1px solid #A9BC97;color:#47602F;padding:10px 14px;border-radius:5px;margin-bottom:16px;font-size:14px}.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#EDE8DC;color:#6E675C}.badge.draft{background:#F3DFC8;color:#8C5A1D}.mut{color:#6E675C;font-size:13px}.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}.stat div{background:#FFFDF8;border:1px solid #E3DCD0;border-radius:6px;padding:14px}.stat b{font-size:24px;display:block}.help{font-size:12.5px;color:#6E675C;line-height:1.9}.tabs{margin-bottom:16px}.tabs a{margin-right:8px}';
+function adminShell(title, inner) {
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · 在场后台</title><style>${ADMIN_CSS}</style></head><body><div class="aw"><div class="abar"><b>在场 · 后台</b><a href="/admin">总览</a><a href="/admin/articles?theme=zhijian">文章管理</a><a href="/admin/messages">留言</a><a href="/" target="_blank">看网站</a><span class="sp"></span><a href="/admin/logout">退出</a></div>${inner}</div></body></html>`;
+}
+function pageAdminLogin(err) {
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · 在场后台</title><style>${ADMIN_CSS}</style></head><body><div class="aw" style="max-width:420px;padding-top:60px"><h1 style="font-size:22px">在场 · 管理后台</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/admin/login"><div class="fld"><label>管理员口令</label><input type="password" name="pw" autofocus required></div><button class="btn acc" type="submit" style="width:100%">登录</button></form><p class="help">登录后可管理三个主题的文章、查看留言、修改口令。</p></div></body></html>`;
+}
+function pageAdminHome(msg) {
+  const counts = readJSON(COUNT_FILE, {}); const likes = readJSON(LIKE_FILE, {}); const msgs = readJSON(MSG_FILE, []);
+  const sum = (obj, tk) => Object.keys(obj).filter(k => k.indexOf(tk + ':') === 0).reduce((s, k) => s + (obj[k] || 0), 0);
+  const cards = THEME_KEYS.map(tk => { const all = effArticles(tk); const pub = all.filter(a => a.status !== 'draft').length; return `<div><span class="mut">${THEMES[tk].label} · 文章</span><b>${pub} <span class="mut" style="font-size:13px">已发布 / ${all.length - pub} 草稿</span></b><span class="mut">阅读 ${sum(counts, tk)} · 点赞 ${sum(likes, tk)}</span></div>`; }).join('');
+  return adminShell('总览', `${msg ? `<div class="ok">${esc(msg)}</div>` : ''}<div class="stat">${cards}<div><span class="mut">联系留言</span><b>${msgs.length}</b><a href="/admin/messages">查看留言 →</a></div></div><h3>修改管理员口令</h3><form method="post" action="/admin/password"><div class="row2"><div class="fld"><label>旧口令</label><input type="password" name="old" required></div><div class="fld"><label>新口令（至少 6 位）</label><input type="password" name="new" required></div></div><button class="btn" type="submit">更新口令</button></form><p class="help">提示：当前部署在 Render 免费版，后台里新增/修改的内容保存在服务器本地，服务重新部署后会清零；要长期保存，后续需接数据库。内置文章的原文仍以代码为准。</p>`);
+}
+function pageAdminArticles(tk) {
+  if (!THEMES[tk]) tk = 'zhijian';
+  const counts = readJSON(COUNT_FILE, {}); const likes = readJSON(LIKE_FILE, {});
+  const tabs = THEME_KEYS.map(k => `<a class="btn ${k === tk ? 'acc' : 'ghost'}" href="/admin/articles?theme=${k}">${THEMES[k].label}</a>`).join('');
+  const rows = effArticles(tk).map(a => `<tr><td><a href="/admin/edit?theme=${tk}&id=${a.id}"><strong>${esc(a.title)}</strong></a><div class="mut">${a.id}</div></td><td>${esc(a.date)}</td><td>${esc(a.cat)}</td><td><span class="badge ${a.status === 'draft' ? 'draft' : ''}">${a.status === 'draft' ? '草稿' : '已发布'}</span></td><td>${counts[tk + ':' + a.id] || 0}</td><td>${likes[tk + ':' + a.id] || 0}</td><td style="white-space:nowrap"><a class="btn ghost" href="/admin/edit?theme=${tk}&id=${a.id}">编辑</a> <form method="post" action="/admin/delete" style="display:inline" onsubmit="return confirm('确定删除这篇文章？')"><input type="hidden" name="theme" value="${tk}"><input type="hidden" name="id" value="${a.id}"><button class="btn ghost" type="submit">删除</button></form></td></tr>`).join('');
+  return adminShell('文章管理', `<div class="tabs">${tabs}<a class="btn acc" href="/admin/edit?theme=${tk}">＋ 新建文章</a></div><table><tr><th>标题</th><th>日期</th><th>分类</th><th>状态</th><th>阅读</th><th>赞</th><th>操作</th></tr>${rows}</table>`);
+}
+function bodyToText(body) {
+  return (body || []).map(p => {
+    if (typeof p === 'string') return p;
+    if (p.h) return '# ' + p.h;
+    if (p.q) return '> ' + p.q;
+    if (p.code) return '```\n' + p.code + '\n```';
+    if (p.img) return 'IMG ' + p.img + (p.cap ? ' | ' + p.cap : '');
+    return '';
+  }).join('\n\n');
+}
+function textToBody(text) {
+  return String(text || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
+    if (b.indexOf('# ') === 0) return { h: b.slice(2).trim() };
+    if (b.indexOf('> ') === 0) return { q: b.slice(2).trim() };
+    if (b.indexOf('```') === 0) return { code: b.replace(/^```\n?/, '').replace(/\n?```$/, '') };
+    if (b.indexOf('IMG ') === 0) { const parts = b.slice(4).split('|'); return { img: (parts[0] || '').trim(), cap: (parts[1] || '').trim() }; }
+    return b.replace(/\n/g, '');
+  });
+}
+function pageAdminEdit(tk, a, err) {
+  if (!THEMES[tk]) tk = 'zhijian';
+  const isNew = !a;
+  a = a || { id: '', title: '', date: new Date().toISOString().slice(0, 10), cat: '随笔', tags: [], img: '', cap: '', status: 'published', body: [] };
+  return adminShell(isNew ? '新建文章' : '编辑文章', `${err ? `<div class="err">${esc(err)}</div>` : ''}<h3>${isNew ? '新建文章' : '编辑文章'} · ${THEMES[tk].label}</h3><form method="post" action="/admin/edit"><input type="hidden" name="theme" value="${tk}"><input type="hidden" name="origId" value="${esc(a.id)}"><div class="row2"><div class="fld"><label>标题</label><input name="title" value="${esc(a.title)}" required></div><div class="fld"><label>文章 ID（小写字母/数字/连字符，发布后尽量别改）</label><input name="id" value="${esc(a.id)}" required></div></div><div class="row2"><div class="fld"><label>日期</label><input name="date" value="${esc(a.date)}"></div><div class="fld"><label>分类</label><input name="cat" value="${esc(a.cat)}"></div></div><div class="row2"><div class="fld"><label>标签（逗号分隔）</label><input name="tags" value="${esc((a.tags || []).join(', '))}"></div><div class="fld"><label>状态</label><select name="status"><option value="published" ${a.status !== 'draft' ? 'selected' : ''}>已发布</option><option value="draft" ${a.status === 'draft' ? 'selected' : ''}>草稿</option></select></div></div><div class="row2"><div class="fld"><label>封面图（Unsplash 图片 ID 如 photo-xxxx，或完整图片链接）</label><input name="img" value="${esc(a.img || '')}"></div><div class="fld"><label>封面图注</label><input name="cap" value="${esc(a.cap || '')}"></div></div><div class="fld"><label>正文</label><textarea name="body">${esc(bodyToText(a.body))}</textarea></div><p class="help">正文格式：空行分段落；「# 」开头 = 小标题（会进目录）；「&gt; 」开头 = 引用块；「IMG photo-xxxx | 图注」= 文中插图；三反引号包裹 = 代码块。</p><button class="btn acc" type="submit">保存</button> <a class="btn ghost" href="/admin/articles?theme=${tk}">取消</a></form>`);
+}
+function pageAdminMessages() {
+  const msgs = readJSON(MSG_FILE, []).slice().reverse();
+  const rows = msgs.map(m => `<tr><td style="white-space:nowrap">${esc((m.at || '').slice(0, 16).replace('T', ' '))}</td><td>${esc(m.name || '')}<div class="mut">${esc(m.contact || '')}</div></td><td>${esc(m.theme || '')}</td><td>${esc(m.message || '')}</td></tr>`).join('');
+  return adminShell('留言', `<h3>联系留言（${msgs.length}）</h3>${msgs.length ? `<table><tr><th>时间</th><th>访客</th><th>主题</th><th>内容</th></tr>${rows}</table>` : '<p class="mut">还没有留言。</p>'}`);
+}
+function adminSaveArticle(f) {
+  const tk = f.get('theme') || 'zhijian';
+  if (!THEMES[tk]) return { err: '主题不对。' };
+  const origId = (f.get('origId') || '').trim();
+  const id = (f.get('id') || '').trim();
+  if (!/^[a-z0-9-]+$/.test(id)) return { err: '文章 ID 只能用小写字母、数字和连字符。' };
+  const title = (f.get('title') || '').trim();
+  if (!title) return { err: '标题不能为空。' };
+  if (effArticles(tk).some(x => x.id === id && x.id !== origId)) return { err: '这个 ID 已经被占用。' };
+  const a = { id, title, date: (f.get('date') || '').trim() || new Date().toISOString().slice(0, 10), cat: (f.get('cat') || '随笔').trim(), tags: (f.get('tags') || '').split(/[,，]/).map(s => s.trim()).filter(Boolean), status: f.get('status') === 'draft' ? 'draft' : 'published', body: textToBody(f.get('body') || '') };
+  const img = (f.get('img') || '').trim();
+  if (img) { a.img = img; const cap = (f.get('cap') || '').trim(); if (cap) a.cap = cap; }
+  const st = loadStore();
+  const key = tk + ':' + origId;
+  const isBuiltin = origId && THEMES[tk].articles.some(x => x.id === origId);
+  if (!st.added[tk]) st.added[tk] = [];
+  if (origId && id !== origId) {
+    if (isBuiltin) { if (st.deleted.indexOf(key) < 0) st.deleted.push(key); delete st.overrides[key]; }
+    else st.added[tk] = st.added[tk].filter(x => x.id !== origId);
+    st.added[tk].push(a);
+  } else if (origId) {
+    if (isBuiltin) st.overrides[key] = a;
+    else { const i = st.added[tk].findIndex(x => x.id === origId); if (i > -1) st.added[tk][i] = a; else st.added[tk].push(a); }
+  } else {
+    st.added[tk].push(a);
+  }
+  saveStore(st);
+  return { ok: true };
+}
+function adminDeleteArticle(tk, id) {
+  if (!THEMES[tk] || !id) return;
+  const st = loadStore(); const key = tk + ':' + id;
+  if (THEMES[tk].articles.some(x => x.id === id)) { if (st.deleted.indexOf(key) < 0) st.deleted.push(key); delete st.overrides[key]; }
+  if (st.added[tk]) st.added[tk] = st.added[tk].filter(x => x.id !== id);
+  saveStore(st);
+}
 
 /* ---------------- server ---------------- */
 function parseCookies(req) {
@@ -735,10 +856,51 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (p === '/admin/login' && req.method === 'POST') {
+    return readForm(req, f => {
+      const st = loadStore();
+      const want = st.pwHash || sha256(ADMIN_DEFAULT_PW);
+      if (sha256(f.get('pw') || '') === want) { res.writeHead(302, { 'Set-Cookie': adminSessionCookie(), Location: '/admin' }); return res.end(); }
+      return send(res, 200, pageAdminLogin('口令不对，再试一次。'));
+    });
+  }
+  if (p === '/admin/logout') { res.writeHead(302, { 'Set-Cookie': 'zc_admin=; Path=/; Max-Age=0', Location: '/' }); return res.end(); }
+  if (p.indexOf('/admin') === 0) {
+    if (!adminAuthed(req)) return send(res, 200, pageAdminLogin());
+    if (p === '/admin') return send(res, 200, pageAdminHome());
+    if (p === '/admin/articles') return send(res, 200, pageAdminArticles(url.searchParams.get('theme') || 'zhijian'));
+    if (p === '/admin/messages') return send(res, 200, pageAdminMessages());
+    if (p === '/admin/edit' && req.method === 'GET') {
+      const etk = url.searchParams.get('theme') || 'zhijian'; const eid = url.searchParams.get('id');
+      const ea = eid ? effArticles(etk).find(x => x.id === eid) : null;
+      return send(res, 200, pageAdminEdit(etk, ea));
+    }
+    if (p === '/admin/edit' && req.method === 'POST') {
+      return readForm(req, f => {
+        const r = adminSaveArticle(f);
+        if (r.err) return send(res, 200, pageAdminEdit(f.get('theme') || 'zhijian', null, r.err));
+        res.writeHead(302, { Location: '/admin/articles?theme=' + (f.get('theme') || 'zhijian') }); return res.end();
+      });
+    }
+    if (p === '/admin/delete' && req.method === 'POST') {
+      return readForm(req, f => { adminDeleteArticle(f.get('theme') || 'zhijian', f.get('id') || ''); res.writeHead(302, { Location: '/admin/articles?theme=' + (f.get('theme') || 'zhijian') }); return res.end(); });
+    }
+    if (p === '/admin/password' && req.method === 'POST') {
+      return readForm(req, f => {
+        const st = loadStore(); const want = st.pwHash || sha256(ADMIN_DEFAULT_PW);
+        let msg;
+        if (sha256(f.get('old') || '') !== want) msg = '旧口令不对，口令未修改。';
+        else if (!f.get('new') || f.get('new').length < 6) msg = '新口令至少 6 位，口令未修改。';
+        else { st.pwHash = sha256(f.get('new')); saveStore(st); msg = '口令已更新，下次登录用新口令。'; }
+        return send(res, 200, pageAdminHome(msg));
+      });
+    }
+    return send(res, 404, pageAdminLogin());
+  }
   if (p === '/sitemap.xml') {
     const base = 'https://' + (req.headers.host || 'zaichang-768q.onrender.com');
     const urls = ['/', '/about', '/life', '/journal', '/works', '/collections', '/contact'].map(u => `<url><loc>${base}${u}</loc></url>`);
-    THEMES.zhijian.articles.forEach(a => urls.push(`<url><loc>${base}/article/${a.id}</loc><lastmod>${a.date}</lastmod></url>`));
+    pubArticles('zhijian').forEach(a => urls.push(`<url><loc>${base}/article/${a.id}</loc><lastmod>${a.date}</lastmod></url>`));
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
     return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
   }
@@ -749,7 +911,7 @@ const server = http.createServer((req, res) => {
   }
   const lm = p.match(/^\/like\/([a-z0-9-]+)$/);
   if (lm && req.method === 'POST') {
-    const a = THEMES[tk].articles.find(x => x.id === lm[1]);
+    const a = pubArticles(tk).find(x => x.id === lm[1]);
     if (!a) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
     const likes = readJSON(LIKE_FILE, {});
     const key = tk + ':' + a.id;
@@ -761,7 +923,7 @@ const server = http.createServer((req, res) => {
   }
   const m = p.match(/^\/article\/([a-z0-9-]+)$/);
   if (m) {
-    const a = THEMES[tk].articles.find(x => x.id === m[1]);
+    const a = pubArticles(tk).find(x => x.id === m[1]);
     if (a) {
       const counts = readJSON(COUNT_FILE, {});
       const key = tk + ':' + a.id;
