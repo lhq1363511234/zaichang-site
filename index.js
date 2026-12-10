@@ -676,7 +676,7 @@ function layout(tk, title, active, body, fx) {
   const nav = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
     .map(([h, n]) => `<a href="${h}" class="mag ${active === h ? 'on' : ''}">${n}</a>`).join('');
   const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
-  const navCells = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系'], ['/search', '搜索']]
+  const navCells = [['/search', '搜索'], ['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
     .map(([h, n]) => `<a href="${h}" class="mp-cell ${active === h ? 'on' : ''}">${n}${active === h ? '<em>当前页</em>' : ''}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
@@ -797,7 +797,7 @@ function pageSearch(tk, q) {
   if (lifes.length) out += `<h3>生活记录</h3>${lifeTL({ life: lifes })}`;
   if (cols.length) out += `<h3>收藏</h3><div class="grid">${cols.map(c => `<div class="card"><div class="meta">${esc(c.kind)}</div><strong>${esc(c.name)}</strong><p>${esc(c.note)}</p></div>`).join('')}</div>`;
   if (works.length) out += `<h3>作品</h3><div class="grid">${works.map(w => `<div class="card"><h3>${esc(w.name)}</h3><p>${esc(w.desc)}</p><div class="meta">${esc(w.meta)}</div>${w.link ? `<p><a class="acc" href="${esc(w.link)}" target="_blank" rel="noopener">访问 →</a></p>` : ''}</div>`).join('')}</div>`;
-  return layout(tk, '搜索', '', out);
+  return layout(tk, '搜索', '/search', out);
 }
 function page404(tk) { return layout(tk, '404', '', `<div class="nf-code">404</div><h2 class="sec" style="margin-top:10px">这一页不在场。</h2><p class="meta">它可能从未存在，也可能已经离开。</p><p class="more"><a class="acc" href="/">回首页 →</a></p>`, 'calm'); }
 
