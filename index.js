@@ -280,16 +280,11 @@ const FX_CSS = `
     .wrap{padding:0 16px}
     .site-in{gap:10px;padding:12px 0}
     .brand{font-size:19px}
-    nav.main{order:3;flex-basis:100%;margin-left:0;gap:8px 16px;font-size:14.5px;padding-top:2px}
+    nav.main{order:3;flex-basis:100%;margin-left:0;gap:8px 12px;font-size:14.5px;padding-top:2px;justify-content:space-between}
     .themes{order:2;flex-basis:100%;margin-left:0;display:flex;justify-content:flex-end;gap:6px}
     .themes a{padding:2px 8px;font-size:14px}
     .mode-btn{order:1;margin-left:auto}
-    .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);font-size:14px;cursor:pointer;line-height:1;flex:none}
     .meta{font-size:11px;letter-spacing:.16em}
-    nav.main{display:none}
-    .themes{display:none}
-    header.site.open nav.main{display:flex;order:3;flex-basis:100%;margin-left:0;gap:10px 18px;font-size:15px;padding-top:8px}
-    header.site.open .themes{display:flex;order:4;flex-basis:100%;margin-left:0;justify-content:flex-start;gap:6px;padding-top:4px}
     .cine{min-height:86vh}
     .cine-in{padding:0 16px 11vh}
     .cine-kick{font-size:11px;letter-spacing:.34em}
@@ -396,7 +391,6 @@ const FX_CSS = `
   .post-code{background:#1c1c1e;color:#e8e8e8;border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:22px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
   /* --- v6: likes, share, dark/light mode --- */
   .mode-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:32px;height:32px;min-width:32px;padding:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;line-height:1;margin-left:10px;flex:none}
-  .menu-btn{display:none}
   .post-actions{display:flex;gap:14px;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
   .like-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 18px;font-size:14.5px;cursor:pointer;transition:all .25s ease}
   .like-btn:hover{border-color:var(--acc);color:var(--acc)}
@@ -482,13 +476,6 @@ const FX_JS = `
     var next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.mode = next;
     document.cookie = 'mode=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
-  });
-  var menuBtn = document.getElementById('menuBtn');
-  if (menuBtn) menuBtn.addEventListener('click', function(){
-    var hd = document.querySelector('header.site');
-    var open = hd.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.textContent = open ? '✕' : '☰';
   });
   var likeBtn = document.querySelector('.like-btn');
   if (likeBtn) {
@@ -603,10 +590,10 @@ function layout(tk, title, active, body, fx) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="在场 PRESENCE"><meta property="og:title" content="${esc(title)} · 在场 PRESENCE"><meta property="og:description" content="${esc(t.slogan)} 卢华庆 vinci 的个人网站。"><meta property="og:image" content="${HERO_IMG[tk]}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23A6493B'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FAF8F3' font-family='serif'%3E在%3C/text%3E%3C/svg%3E">
 ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
-<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}@media (max-width:700px){header.site nav.main{display:flex !important}header.site .themes{display:flex !important}.menu-btn{display:none !important}}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
+<style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
-<nav class="main">${nav}</nav><span class="themes">${tswitch}</span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">☰</button></div></header>
+<nav class="main">${nav}</nav><span class="themes">${tswitch}</span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button></div></header>
 <main class="wrap" id="main">${body}</main>
 <footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。 · <a href="/admin">管理后台</a></span></div></footer>
 <script>${FX_JS}</script>
