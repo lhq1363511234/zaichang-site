@@ -682,7 +682,7 @@ function layout(tk, title, active, body, fx) {
   const nav = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
     .map(([h, n]) => `<a href="${h}" class="mag ${active === h ? 'on' : ''}">${n}</a>`).join('');
   const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
-  const navCells = [['/search', '搜索'], ['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
+  const navCells = [['/search', '站内搜索'], ['/', '回到首页'], ['/about', '关于我'], ['/life', '生活记录'], ['/journal', '文章随笔'], ['/works', '作品展示'], ['/collections', '兴趣收藏'], ['/contact', '联系我']]
     .map(([h, n]) => `<a href="${h}" class="mp-cell ${active === h ? 'on' : ''}">${n}${active === h ? '<em>当前页</em>' : ''}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
