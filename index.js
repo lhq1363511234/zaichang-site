@@ -474,10 +474,10 @@ const FX_CSS = `
     .mp-grid{grid-template-columns:repeat(3,1fr)}
   }
   /* --- v10: right slide-in drawer; header nav row and home stat strip removed --- */
-  .mpanel{position:fixed;top:0;right:0;height:100dvh;width:min(264px,74vw);background:var(--bg);z-index:200;transform:translateX(105%);visibility:hidden;transition:transform .32s ease,visibility 0s linear .34s;box-shadow:-18px 0 44px rgba(0,0,0,.20);border-left:1px solid var(--line);border-top:none;overflow-y:auto;padding:18px 18px 26px;box-sizing:border-box}
-  .mpanel.open{transform:none;visibility:visible;transition:transform .32s ease}
+  .mpanel{position:fixed;top:0;right:0;height:100dvh;width:min(264px,74vw);background:var(--bg);z-index:200;transform:translateX(105%);visibility:hidden;transition:transform .6s ease,visibility 0s linear .62s;box-shadow:-18px 0 44px rgba(0,0,0,.20);border-left:1px solid var(--line);border-top:none;overflow-y:auto;padding:18px 18px 26px;box-sizing:border-box}
+  .mpanel.open{transform:none;visibility:visible;transition:transform .6s ease}
   .mpanel .mp-grid{grid-template-columns:repeat(2,1fr);padding:6px 0 4px}
-  .mp-back{position:fixed;inset:0;background:rgba(12,12,10,.42);z-index:190;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .mp-back{position:fixed;inset:0;background:rgba(12,12,10,.42);z-index:190;opacity:0;pointer-events:none;transition:opacity .6s ease}
   .mp-back.open{opacity:1;pointer-events:auto}
   .mp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .mp-head span{font-size:13px;letter-spacing:.28em;color:var(--mut)}
