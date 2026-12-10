@@ -489,7 +489,30 @@ const FX_CSS = `
   .mpanel .mp-cell{text-align:left;padding:13px 14px}
   .sform{display:flex;gap:8px;margin:14px 0 18px}
   .sform input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-family:inherit}
-  .sform button{padding:11px 20px;border:1px solid var(--acc);border-radius:10px;background:var(--acc);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}`;
+  .sform button{padding:11px 20px;border:1px solid var(--acc);border-radius:10px;background:var(--acc);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+  /* --- v12: drawer at 20vw; ancient-window image shapes, varied layout --- */
+  .mpanel{width:min(232px,20vw);padding:16px 10px 22px}
+  .mpanel .mp-cell{padding:11px 6px;font-size:13.5px;text-align:center}
+  .mpanel .mp-cell em{display:none}
+  .mpanel .mp-cell.on{box-shadow:inset 3px 0 0 var(--acc)}
+  .mpanel .mp-themes{flex-direction:column;align-items:stretch}
+  .mpanel .mp-themes a{text-align:center}
+  .post-img.shp-cover img{border-radius:120px 120px 10px 10px;aspect-ratio:16/10;object-fit:cover}
+  .post-img.shp-arch{width:min(440px,100%);margin-left:auto;margin-right:auto}
+  .post-img.shp-arch img{border-radius:220px 220px 8px 8px;aspect-ratio:4/5;object-fit:cover}
+  .post-img.shp-moon{width:min(320px,82%);margin-left:auto;margin-right:auto}
+  .post-img.shp-moon img{border-radius:50%;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 1px var(--line),0 0 0 9px var(--card),0 0 0 10px var(--line)}
+  .post-img.shp-wide img{aspect-ratio:16/10;object-fit:cover;border-radius:10px}
+  .post-img.shp-octa{width:min(360px,86%);margin-left:auto;margin-right:auto}
+  .post-img.shp-octa img{clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);aspect-ratio:1;object-fit:cover}
+  .post-img.shp-diamond{width:min(320px,80%);margin-left:auto;margin-right:auto}
+  .post-img.shp-diamond img{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);aspect-ratio:1;object-fit:cover}
+  .art-thumb{border-radius:50%;width:56px;height:56px}
+  .g-ph img{width:100%;object-fit:cover;display:block}
+  .gshp-0 img{border-radius:50%;aspect-ratio:1}
+  .gshp-1 img{border-radius:200px 200px 8px 8px;aspect-ratio:4/5}
+  .gshp-2 img{clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);aspect-ratio:1}
+  .gshp-3 img{border-radius:10px;aspect-ratio:4/3}`;
 
 const FX_JS = `
 (function(){
@@ -725,7 +748,7 @@ function lifeTL(t) {
 function lifeGallery(tk) {
   const t = THEMES[tk];
   const imgs = GAL_IMG[tk];
-  return t.life.map((l, i) => `<div class="g-row rv${i % 2 ? ' flip' : ''}"><div class="g-ph plx zoomimg" data-plx="0.7"><img src="${imgs[i % imgs.length]}" alt="${esc(l.place)}" loading="lazy"></div><div class="g-tx"><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p>${esc(l.text)}</p></div></div>`).join('');
+  return t.life.map((l, i) => `<div class="g-row rv${i % 2 ? ' flip' : ''}"><div class="g-ph plx zoomimg gshp-${i % 4}" data-plx="0.7"><img src="${imgs[i % imgs.length]}" alt="${esc(l.place)}" loading="lazy"></div><div class="g-tx"><div class="meta">${esc(l.date)} · ${esc(l.place)}</div><p>${esc(l.text)}</p></div></div>`).join('');
 }
 
 function pageHome(tk) {
@@ -762,15 +785,17 @@ function pageArticle(tk, a, views, likes) {
   const newer = idx > 0 ? list[idx - 1] : null;
   const older = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   const pn = (newer || older) ? `<nav class="postnav">${newer ? `<a href="/article/${newer.id}"><span class="pn-k">← 较新一篇</span>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a class="r" href="/article/${older.id}"><span class="pn-k">较旧一篇 →</span>${esc(older.title)}</a>` : ''}</nav>` : '';
-  const fig = f => `<figure class="post-img zoomimg"><img src="${imgUrl(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
-  const cover = a.img ? fig({ img: a.img, cap: a.cap }) : '';
+  const SHAPES = ['arch', 'moon', 'wide', 'octa', 'diamond'];
+  let imgIdx = 0;
+  const fig = (f, cls) => `<figure class="post-img zoomimg ${cls || ''}"><img src="${imgUrl(f.img)}" alt="" loading="lazy">${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
+  const cover = a.img ? fig({ img: a.img, cap: a.cap }, 'shp-cover') : '';
   const heads = [];
   const bodyHtml = a.body.map(p => {
     if (typeof p === 'string') return `<p>${esc(p)}</p>`;
     if (p.h) { heads.push(p.h); return `<h3 class="post-h" id="sec-${heads.length}">${esc(p.h)}</h3>`; }
     if (p.q) return `<blockquote class="post-q">${esc(p.q)}</blockquote>`;
     if (p.code) return `<pre class="post-code"><code>${esc(p.code)}</code></pre>`;
-    return fig(p);
+    return fig(p, 'shp-' + SHAPES[imgIdx++ % SHAPES.length]);
   }).join('');
   const toc = heads.length >= 2 ? `<nav class="toc"><div class="toc-t">本 文 目 录</div>${heads.map((h, i) => `<a href="#sec-${i + 1}"><span>${i + 1}</span>${esc(h)}</a>`).join('')}</nav>` : '';
   const scored = list.filter(x => x.id !== a.id).map(x => ({ x, s: (x.cat === a.cat ? 2 : 0) + x.tags.filter(tg => a.tags.indexOf(tg) > -1).length })).sort((p, q) => q.s - p.s);
