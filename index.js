@@ -483,7 +483,13 @@ const FX_CSS = `
   .mp-head span{font-size:13px;letter-spacing:.28em;color:var(--mut)}
   .mp-close{width:32px;height:32px;min-width:32px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;font-size:14px;line-height:1}
   .mpanel .mp-foot{flex-direction:column;align-items:flex-start;gap:6px}
-  @media (prefers-reduced-motion: reduce){.mpanel,.mp-back{transition:none}}`;
+  @media (prefers-reduced-motion: reduce){.mpanel,.mp-back{transition:none}}
+  /* --- v11: drawer single column; working search form --- */
+  .mpanel .mp-grid{grid-template-columns:1fr}
+  .mpanel .mp-cell{text-align:left;padding:13px 14px}
+  .sform{display:flex;gap:8px;margin:14px 0 18px}
+  .sform input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-family:inherit}
+  .sform button{padding:11px 20px;border:1px solid var(--acc);border-radius:10px;background:var(--acc);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}`;
 
 const FX_JS = `
 (function(){
@@ -786,8 +792,9 @@ function pageContact(tk, ok) {
 }
 function pageSearch(tk, q) {
   const t = THEMES[tk]; const s = (q || '').trim(); const hit = x => x && x.indexOf(s) >= 0;
-  let out = `<h2 class="sec">搜索「${esc(s)}」</h2>`;
-  if (!s) return layout(tk, '搜索', '', out + '<p class="meta">输入关键词再搜。</p>');
+  const form = `<form class="sform" action="/search" method="get"><input type="search" name="q" value="${esc(s)}" placeholder="搜文章、作品、生活、收藏…" aria-label="搜索关键词"><button type="submit">搜索</button></form>`;
+  let out = `<h2 class="sec">${s ? `搜索「${esc(s)}」` : '搜索'}</h2>${form}`;
+  if (!s) return layout(tk, '搜索', '/search', out + '<p class="meta">输入关键词，搜本主题的文章、作品、生活记录与收藏。三个主题内容各自独立，在哪个主题下就搜哪个主题。</p>');
   const arts = pubArticles(tk).filter(a => hit(a.title) || a.body.some(p => typeof p === 'string' ? hit(p) : hit(p.cap) || hit(p.h) || hit(p.q)) || a.tags.some(hit));
   const lifes = t.life.filter(l => hit(l.text) || hit(l.place));
   const cols = t.collections.filter(c => hit(c.name) || hit(c.note));
