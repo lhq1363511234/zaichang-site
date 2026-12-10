@@ -409,7 +409,57 @@ const FX_CSS = `
   .hist-t{font-size:12px;letter-spacing:.24em;color:var(--acc);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
   .hist-clear{background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer;letter-spacing:.1em;font-family:inherit}
   .hist a{display:inline-block;margin:2px 16px 2px 0;font-size:14.5px}
-  .hist a:hover{color:var(--acc)}`;
+  .hist a:hover{color:var(--acc)}
+  /* --- v8: space redesign port: header rows, hamburger panel, per-theme display fonts, home stats --- */
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body[data-theme="zhijian"] h1,body[data-theme="zhijian"] h2,body[data-theme="zhijian"] h3,body[data-theme="zhijian"] .brand{font-family:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;font-weight:400;letter-spacing:.04em}
+  body[data-theme="shanwai"] h1,body[data-theme="shanwai"] h2,body[data-theme="shanwai"] h3,body[data-theme="shanwai"] .brand,body[data-theme="shanwai"] .cine-vert{font-family:"Ma Shan Zheng","Noto Serif SC","Songti SC",serif;font-weight:400;letter-spacing:.05em}
+  body[data-theme="yehang"] h1,body[data-theme="yehang"] h2,body[data-theme="yehang"] h3,body[data-theme="yehang"] .brand{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:.03em}
+  .meta,.cine-kick{font-family:"EB Garamond","Noto Serif SC",serif}
+  .site-in{flex-wrap:nowrap;align-items:center}
+  .hsp{flex:1}
+  header.site .meta{letter-spacing:.22em}
+  .slink{font-size:18px;color:var(--mut);margin-left:10px;flex:none;line-height:1}
+  .slink:hover{color:var(--acc)}
+  .menu-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:34px;height:34px;min-width:34px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;margin-left:10px;flex:none}
+  .menu-btn i{display:block;width:16px;height:2px;background:var(--ink);border-radius:2px}
+  .mainrow{display:flex;gap:28px;padding:9px 0 11px;border-top:1px solid var(--line)}
+  .mainrow a{color:var(--mut);font-size:14.5px;padding-bottom:3px}
+  .mainrow a:hover{color:var(--ink)}
+  .mainrow a.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+  .mpanel{border-top:1px solid var(--line)}
+  .mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 0 6px}
+  .mp-cell{border:1px solid var(--line);border-radius:10px;padding:15px 8px;text-align:center;color:var(--ink);font-size:15px;position:relative}
+  .mp-cell:hover{border-color:var(--acc)}
+  .mp-cell.on{border-color:var(--acc);color:var(--acc)}
+  .mp-cell em{position:absolute;top:6px;right:8px;font-size:10px;font-style:normal;color:var(--acc)}
+  .mp-foot{display:flex;gap:14px;align-items:center;padding:8px 0 16px;color:var(--mut);font-size:12.5px}
+  .mp-foot a{color:var(--mut)}
+  .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 4px}
+  .stat-cell{border:1px solid var(--line);border-radius:12px;padding:16px 10px;text-align:center;color:var(--ink)}
+  .stat-cell b{display:block;font-size:24px;font-weight:700}
+  .stat-cell span{color:var(--mut);font-size:13px}
+  .feat{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0 18px;color:var(--ink)}
+  .feat img{width:100%;height:100%;min-height:230px;object-fit:cover;display:block}
+  .feat .feat-tx{padding:20px 22px 20px 0}
+  .feat h3{font-size:25px;line-height:1.35;margin:6px 0 8px}
+  .feat p{color:var(--mut);margin:0;line-height:1.75}
+  @media (max-width:700px){
+    header.site .meta{display:none}
+    .mainrow{justify-content:space-between;gap:6px}
+    .mainrow a{font-size:14px}
+    .themes{flex-basis:auto;margin-left:0}
+    .mode-btn{margin-left:8px;order:0}
+    .menu-btn{margin-left:8px}
+    .slink{margin-left:6px}
+    .site-in{gap:8px}
+    .mp-grid{gap:8px}
+    .mp-cell{padding:12px 4px;font-size:14px}
+    .feat{grid-template-columns:1fr}
+    .feat img{min-height:180px}
+    .feat .feat-tx{padding:4px 16px 18px}
+    .stat-cell b{font-size:20px}
+  }`;
 
 const FX_JS = `
 (function(){
@@ -477,6 +527,16 @@ const FX_JS = `
     document.documentElement.dataset.mode = next;
     document.cookie = 'mode=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
   });
+  var menuBtn = document.getElementById('menuBtn');
+  var menuPanel = document.getElementById('menuPanel');
+  if (menuBtn && menuPanel) {
+    var closeMenu = function(){ menuPanel.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '打开导航菜单'); };
+    menuBtn.addEventListener('click', function(){
+      if (menuPanel.hasAttribute('hidden')) { menuPanel.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.setAttribute('aria-label', '关闭导航菜单'); }
+      else closeMenu();
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menuPanel.hasAttribute('hidden')) closeMenu(); });
+  }
   var likeBtn = document.querySelector('.like-btn');
   if (likeBtn) {
     var lid = likeBtn.getAttribute('data-like');
@@ -585,15 +645,19 @@ function layout(tk, title, active, body, fx) {
   const nav = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']]
     .map(([h, n]) => `<a href="${h}" class="mag ${active === h ? 'on' : ''}">${n}</a>`).join('');
   const tswitch = THEME_KEYS.map(k => `<a href="/set-theme?t=${k}" class="mag ${k === tk ? 'on' : ''}">${THEMES[k].label}</a>`).join('');
+  const navCells = [['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系'], ['/search', '搜索']]
+    .map(([h, n]) => `<a href="${h}" class="mp-cell ${active === h ? 'on' : ''}">${n}${active === h ? '<em>当前页</em>' : ''}</a>`).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · 在场 PRESENCE</title><meta name="description" content="在场 PRESENCE — 卢华庆 vinci 的个人网站：记录生活，分享思考。">
 <meta property="og:type" content="website"><meta property="og:site_name" content="在场 PRESENCE"><meta property="og:title" content="${esc(title)} · 在场 PRESENCE"><meta property="og:description" content="${esc(t.slogan)} 卢华庆 vinci 的个人网站。"><meta property="og:image" content="${HERO_IMG[tk]}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23A6493B'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FAF8F3' font-family='serif'%3E在%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
 <style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <a class="skip" href="#main">跳到正文</a>
-<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span>
-<nav class="main">${nav}</nav><span class="themes">${tswitch}</span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button></div></header>
+<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span><span class="hsp"></span><span class="themes">${tswitch}</span><a class="slink" href="/search" aria-label="搜索" title="搜索">⌕</a><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="menuPanel"><i></i><i></i><i></i></button></div>
+<nav class="wrap mainrow">${nav}</nav>
+<div class="mpanel" id="menuPanel" hidden><div class="wrap"><div class="mp-grid">${navCells}</div><div class="mp-foot"><a href="/admin">管理后台</a><span>评论 / 会员 / 付费等功能尚未实现</span></div></div></div></header>
 <main class="wrap" id="main">${body}</main>
 <footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。 · <a href="/admin">管理后台</a></span></div></footer>
 <script>${FX_JS}</script>
@@ -629,10 +693,18 @@ function lifeGallery(tk) {
 
 function pageHome(tk) {
   const t = THEMES[tk];
+  const arts = pubArticles(tk);
+  const f = arts[0];
+  const ftext = f ? (f.body.find(x => typeof x === 'string') || '') : '';
+  const feat = f ? `<a class="feat rv" href="/article/${f.id}">${f.img ? `<img src="${imgUrl(f.img)}" alt="">` : ''}<span class="feat-tx"><span class="meta">${esc(f.date)} · ${esc(f.cat)}</span><h3>${esc(f.title)}</h3><p>${esc(ftext.slice(0, 110))}…</p></span></a>` : '';
+  const stats = [['/journal', '文章', arts.length], ['/works', '作品', t.works.length], ['/life', '生活', t.life.length], ['/collections', '收藏', t.collections.length]]
+    .map(([h, n, c]) => `<a class="stat-cell" href="${h}"><b>${c}</b><span>${n}</span></a>`).join('');
   return layout(tk, '首页', '/', `${heroHTML(tk)}
-    <h2 class="sec rv-mask">最新文章</h2>${articleRows(tk, pubArticles(tk))}<p class="more rv"><a href="/journal">全部文章 →</a></p>
+    <div class="stat-strip rv">${stats}</div>
+    <h2 class="sec rv-mask">精选文章</h2>${feat}${articleRows(tk, arts.slice(1))}<p class="more rv"><a href="/journal">全部文章 →</a></p>
     <h2 class="sec rv-mask">精选作品</h2>${workCards(t, true)}
-    <h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}<p class="more rv"><a href="/life">全部记录 →</a></p>`, 'full');
+    <h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}<p class="more rv"><a href="/life">全部记录 →</a></p>
+    <h2 class="sec rv-mask">近来收藏</h2><div class="grid">${t.collections.slice(0, 3).map((c, i) => `<div class="card tilt rv" style="--d:${(i * 0.09).toFixed(2)}s"><div class="meta">${esc(c.kind)}</div><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div>`).join('')}</div><p class="more rv"><a href="/collections">全部收藏 →</a></p>`, 'full');
 }
 function pageAbout(tk) {
   const t = THEMES[tk];
