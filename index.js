@@ -472,7 +472,18 @@ const FX_CSS = `
     .mainrow a{font-size:13px}
     .stat-strip{grid-template-columns:repeat(2,1fr)}
     .mp-grid{grid-template-columns:repeat(3,1fr)}
-  }`;
+  }
+  /* --- v10: right slide-in drawer; header nav row and home stat strip removed --- */
+  .mpanel{position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:var(--bg);z-index:200;transform:translateX(105%);visibility:hidden;transition:transform .32s ease,visibility 0s linear .34s;box-shadow:-18px 0 44px rgba(0,0,0,.20);border-left:1px solid var(--line);border-top:none;overflow-y:auto;padding:18px 18px 26px;box-sizing:border-box}
+  .mpanel.open{transform:none;visibility:visible;transition:transform .32s ease}
+  .mpanel .mp-grid{grid-template-columns:repeat(2,1fr);padding:6px 0 4px}
+  .mp-back{position:fixed;inset:0;background:rgba(12,12,10,.42);z-index:190;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .mp-back.open{opacity:1;pointer-events:auto}
+  .mp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .mp-head span{font-size:13px;letter-spacing:.28em;color:var(--mut)}
+  .mp-close{width:32px;height:32px;min-width:32px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;font-size:14px;line-height:1}
+  .mpanel .mp-foot{flex-direction:column;align-items:flex-start;gap:6px}
+  @media (prefers-reduced-motion: reduce){.mpanel,.mp-back{transition:none}}`;
 
 const FX_JS = `
 (function(){
@@ -542,13 +553,20 @@ const FX_JS = `
   });
   var menuBtn = document.getElementById('menuBtn');
   var menuPanel = document.getElementById('menuPanel');
+  var menuBack = document.getElementById('menuBack');
+  var menuClose = document.getElementById('menuClose');
   if (menuBtn && menuPanel) {
-    var closeMenu = function(){ menuPanel.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', '打开导航菜单'); };
-    menuBtn.addEventListener('click', function(){
-      if (menuPanel.hasAttribute('hidden')) { menuPanel.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.setAttribute('aria-label', '关闭导航菜单'); }
-      else closeMenu();
-    });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menuPanel.hasAttribute('hidden')) closeMenu(); });
+    var setMenu = function(open){
+      menuPanel.classList.toggle('open', open);
+      if (menuBack) menuBack.classList.toggle('open', open);
+      menuPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    };
+    menuBtn.addEventListener('click', function(){ setMenu(!menuPanel.classList.contains('open')); });
+    if (menuBack) menuBack.addEventListener('click', function(){ setMenu(false); });
+    if (menuClose) menuClose.addEventListener('click', function(){ setMenu(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && menuPanel.classList.contains('open')) setMenu(false); });
   }
   var likeBtn = document.querySelector('.like-btn');
   if (likeBtn) {
@@ -668,9 +686,9 @@ function layout(tk, title, active, body, fx) {
 ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
 <style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <a class="skip" href="#main">跳到正文</a>
-<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span><span class="hsp"></span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="menuPanel"><i></i><i></i><i></i></button></div>
-<nav class="wrap mainrow">${nav}</nav>
-<div class="mpanel" id="menuPanel" hidden><div class="wrap"><div class="mp-grid">${navCells}</div><div class="mp-themes"><span class="mp-lab">主题切换</span>${tswitch}</div><div class="mp-foot"><a href="/admin">管理后台</a><span>评论 / 会员 / 付费等功能尚未实现</span></div></div></div></header>
+<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span><span class="hsp"></span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="menuPanel"><i></i><i></i><i></i></button></div></header>
+<div class="mp-back" id="menuBack"></div>
+<aside class="mpanel" id="menuPanel" aria-hidden="true"><div class="mp-head"><span>导航</span><button type="button" class="mp-close" id="menuClose" aria-label="关闭导航菜单">✕</button></div><div class="mp-grid">${navCells}</div><div class="mp-themes"><span class="mp-lab">主题切换</span>${tswitch}</div><div class="mp-foot"><a href="/admin">管理后台</a><span>评论 / 会员 / 付费等功能尚未实现</span></div></aside>
 <main class="wrap" id="main">${body}</main>
 <footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。 · <a href="/admin">管理后台</a></span></div></footer>
 <script>${FX_JS}</script>
@@ -710,10 +728,7 @@ function pageHome(tk) {
   const f = arts[0];
   const ftext = f ? (f.body.find(x => typeof x === 'string') || '') : '';
   const feat = f ? `<a class="feat rv" href="/article/${f.id}">${f.img ? `<img src="${imgUrl(f.img)}" alt="">` : ''}<span class="feat-tx"><span class="meta">${esc(f.date)} · ${esc(f.cat)}</span><h3>${esc(f.title)}</h3><p>${esc(ftext.slice(0, 110))}…</p></span></a>` : '';
-  const stats = [['/journal', '文章', arts.length], ['/works', '作品', t.works.length], ['/life', '生活', t.life.length], ['/collections', '收藏', t.collections.length]]
-    .map(([h, n, c]) => `<a class="stat-cell" href="${h}"><b>${c}</b><span>${n}</span></a>`).join('');
   return layout(tk, '首页', '/', `${heroHTML(tk)}
-    <div class="stat-strip rv">${stats}</div>
     <h2 class="sec rv-mask">精选文章</h2>${feat}${articleRows(tk, arts.slice(1))}<p class="more rv"><a href="/journal">全部文章 →</a></p>
     <h2 class="sec rv-mask">精选作品</h2>${workCards(t, true)}
     <h2 class="sec rv-mask">生活记录</h2>${lifeGallery(tk)}<p class="more rv"><a href="/life">全部记录 →</a></p>
