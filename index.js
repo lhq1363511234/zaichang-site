@@ -459,6 +459,19 @@ const FX_CSS = `
     .feat img{min-height:180px}
     .feat .feat-tx{padding:4px 16px 18px}
     .stat-cell b{font-size:20px}
+  }
+  /* --- v9: every jump lives in the nav panel; universal responsive header --- */
+  .brand{white-space:nowrap}
+  .seal{flex:none}
+  .mp-themes{display:flex;align-items:center;gap:8px;padding:12px 0 2px;flex-wrap:wrap}
+  .mp-lab{color:var(--mut);font-size:12.5px;letter-spacing:.14em;margin-right:2px}
+  .mp-themes a{border:1px solid var(--line);border-radius:999px;padding:6px 16px;color:var(--ink);font-size:14px}
+  .mp-themes a.on{border-color:var(--acc);color:var(--acc)}
+  @media (max-width:380px){
+    .mainrow{gap:2px}
+    .mainrow a{font-size:13px}
+    .stat-strip{grid-template-columns:repeat(2,1fr)}
+    .mp-grid{grid-template-columns:repeat(3,1fr)}
   }`;
 
 const FX_JS = `
@@ -655,9 +668,9 @@ function layout(tk, title, active, body, fx) {
 ${fx === 'full' ? `<link rel="preload" as="image" href="${HERO_IMG[tk]}">` : ''}
 <style>${CSS_BASE}${CSS[tk]}${FX_CSS}</style><noscript><style>.rv,.rv-mask{opacity:1 !important;transform:none !important;clip-path:none !important}.cine-title .ln>span{transform:none !important}.zoomimg img{transform:none !important}</style></noscript><script>try{var mm=document.cookie.match(/(?:^|; )mode=(dark|light)/);if(mm)document.documentElement.dataset.mode=mm[1];}catch(e){}</script></head><body data-theme="${tk}" class="fx-${fx || 'mid'}">
 <a class="skip" href="#main">跳到正文</a>
-<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span><span class="hsp"></span><span class="themes">${tswitch}</span><a class="slink" href="/search" aria-label="搜索" title="搜索">⌕</a><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="menuPanel"><i></i><i></i><i></i></button></div>
+<header class="site"><div class="wrap site-in"><span class="seal">在</span><a class="brand" href="/">在场</a><span class="meta">PRESENCE</span><span class="hsp"></span><button type="button" class="mode-btn" id="modeBtn" aria-label="切换深色或浅色模式" title="深色 / 浅色">◐</button><button type="button" class="menu-btn" id="menuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="menuPanel"><i></i><i></i><i></i></button></div>
 <nav class="wrap mainrow">${nav}</nav>
-<div class="mpanel" id="menuPanel" hidden><div class="wrap"><div class="mp-grid">${navCells}</div><div class="mp-foot"><a href="/admin">管理后台</a><span>评论 / 会员 / 付费等功能尚未实现</span></div></div></div></header>
+<div class="mpanel" id="menuPanel" hidden><div class="wrap"><div class="mp-grid">${navCells}</div><div class="mp-themes"><span class="mp-lab">主题切换</span>${tswitch}</div><div class="mp-foot"><a href="/admin">管理后台</a><span>评论 / 会员 / 付费等功能尚未实现</span></div></div></div></header>
 <main class="wrap" id="main">${body}</main>
 <footer><div class="wrap"><nav class="fnav">${[['/', '首页'], ['/about', '关于'], ['/life', '生活'], ['/journal', '文章'], ['/works', '作品'], ['/collections', '收藏'], ['/contact', '联系']].map(([h, n]) => `<a href="${h}">${n}</a>`).join('<span> · </span>')}</nav>在场 PRESENCE · ${esc(t.slogan)}<br><span>© 2026 卢华庆 vinci · 评论 / 会员 / 付费等功能尚未实现，如实标注。 · <a href="/admin">管理后台</a></span></div></footer>
 <script>${FX_JS}</script>
