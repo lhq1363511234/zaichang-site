@@ -283,7 +283,7 @@ const FX_CSS = `
     nav.main{order:3;flex-basis:100%;margin-left:0;gap:8px 16px;font-size:14.5px;padding-top:2px}
     .themes{order:2;flex-basis:100%;margin-left:0;display:flex;justify-content:flex-end;gap:6px}
     .themes a{padding:2px 8px;font-size:14px}
-    .mode-btn{order:1;margin-left:auto;width:32px;height:32px}
+    .mode-btn{order:1;margin-left:auto}
     .cine{min-height:86vh}
     .cine-in{padding:0 16px 11vh}
     .cine-kick{font-size:11px;letter-spacing:.34em}
@@ -389,7 +389,7 @@ const FX_CSS = `
   .post-q{margin:28px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.9}
   .post-code{background:#1c1c1e;color:#e8e8e8;border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:22px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
   /* --- v6: likes, share, dark/light mode --- */
-  .mode-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;width:30px;height:30px;font-size:15px;cursor:pointer;line-height:1;margin-left:10px;flex:none}
+  .mode-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:32px;height:32px;min-width:32px;padding:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;line-height:1;margin-left:10px;flex:none}
   .post-actions{display:flex;gap:14px;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
   .like-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 18px;font-size:14.5px;cursor:pointer;transition:all .25s ease}
   .like-btn:hover{border-color:var(--acc);color:var(--acc)}
@@ -819,7 +819,7 @@ function getTheme(req, url) {
   return THEMES[c] ? c : 'zhijian';
 }
 function send(res, code, html, extra) {
-  res.writeHead(code, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, extra || {}));
+  res.writeHead(code, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }, extra || {}));
   res.end(html);
 }
 
